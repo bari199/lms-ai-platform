@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router";
-import NotificationBell from "@/components/common/NotificationBell";
+import { useNavigate } from "react-router";
+
+import DashboardHeader from "@/components/dashboard/DashboardHeader";
+import DashboardQuickActions from "@/components/dashboard/DashboardQuickActions";
+import DashboardAccountCard from "@/components/dashboard/DashboardAccountCard";
+import InstructorCoursesPanel from "@/components/dashboard/InstructorCoursesPanel";
+
+import CourseRecommendations from "@/pages/dashboard/CourseRecommendations";
+import StudentAiInsights from "@/components/ai/StudentAiInsights";
+
 import api from "@/services/api";
 import { clearTokens, getAccessToken } from "@/services/tokenStorage";
 import { clearAuth, setUser } from "@/store/authSlice";
 import type { AppDispatch, RootState } from "@/store";
-import CourseRecommendations from "@/pages/dashboard/CourseRecommendations";
 
 type InstructorCourse = {
   id: string;
@@ -125,163 +132,48 @@ export default function DashboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 text-foreground">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              className="rounded-md border px-4 py-2 text-sm disabled:opacity-50"
-            >
-              {loggingOut ? "Signing out..." : "Logout"}
-            </button>
-          </div>
-        </div>
+    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:py-10">
+      <div className="mx-auto max-w-6xl space-y-8">
+        <DashboardHeader
+          userName={user?.full_name ?? "User"}
+          loggingOut={loggingOut}
+          onLogout={handleLogout}
+        />
 
         {error && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+          >
             {error}
           </p>
         )}
 
-        <p className="mt-4 text-muted-foreground">
-          Welcome back, {user?.full_name ?? "User"}!
-        </p>
+        <DashboardAccountCard
+          fullName={user?.full_name ?? "Not available"}
+          email={user?.email ?? "Not available"}
+          roles={user?.roles ?? []}
+        />
 
-        <section className="mt-8 rounded-xl border bg-card p-6">
-          <h2 className="text-xl font-semibold">Your Account</h2>
+        <DashboardQuickActions
+          isStudent={isStudent}
+          isInstructor={isInstructor}
+          isAdmin={isAdmin}
+        />
 
-          <p className="mt-3 text-sm">
-            <span className="font-medium">Name:</span>{" "}
-            {user?.full_name ?? "Not available"}
-          </p>
+        {isStudent && (
+          <>
+            <CourseRecommendations />
+            <StudentAiInsights />
+          </>
+        )}
 
-          <p className="mt-2 text-sm">
-            <span className="font-medium">Email:</span>{" "}
-            {user?.email ?? "Not available"}
-          </p>
-
-          <p className="mt-2 text-sm">
-            <span className="font-medium">Role:</span>{" "}
-            {user?.roles?.join(", ") || "Not available"}
-          </p>
-        </section>
-
-        <section className="mt-6 flex flex-wrap gap-3">
-          {isAdmin && (
-            <Link
-              to="/admin/courses"
-              className="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              Review Pending Courses
-            </Link>
-          )}
-
-          {isInstructor && (
-            <>
-              <Link
-                to="/instructor/courses/new"
-                className="inline-flex rounded-md bg-primary px-4 py-2 text-primary-foreground"
-              >
-                Create Course
-              </Link>
-
-              <Link
-                to="/instructor/courses"
-                className="inline-flex items-center rounded-md border px-4 py-2 text-sm hover:bg-muted"
-              >
-                My Courses &amp; Approval Status
-              </Link>
-            </>
-          )}
-
-          <Link
-            to="/courses"
-            className="inline-flex items-center rounded-md border px-4 py-2 hover:bg-muted"
-          >
-            Browse Courses
-          </Link>
-
-          {isStudent && (
-            <Link
-              to="/my-courses"
-              className="inline-flex items-center rounded-md border px-4 py-2 hover:bg-muted"
-            >
-              My Courses
-            </Link>
-          )}
-        </section>
-        {isStudent && <CourseRecommendations />}
         {isInstructor && (
-          <section className="mt-8 rounded-xl border bg-card p-6">
-            <h2 className="text-xl font-semibold">My Courses</h2>
-
-            {coursesLoading && (
-              <p className="mt-3 text-sm text-muted-foreground">
-                Loading your courses...
-              </p>
-            )}
-
-            {coursesError && (
-              <p role="alert" className="mt-3 text-sm text-destructive">
-                {coursesError}
-              </p>
-            )}
-
-            {!coursesLoading &&
-              !coursesError &&
-              instructorCourses.length === 0 && (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  You haven't created any courses yet.
-                </p>
-              )}
-
-            {!coursesLoading && instructorCourses.length > 0 && (
-              <div className="mt-4 space-y-4">
-                {instructorCourses.map((course) => (
-                  <div key={course.id} className="rounded-lg border p-4">
-                    <h3 className="font-medium">{course.title}</h3>
-
-                    <p className="mt-2 text-sm">
-                      Status:{" "}
-                      <span className="font-semibold capitalize">
-                        {course.status}
-                      </span>
-                    </p>
-
-                    {course.status === "pending" && (
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        Your course is awaiting admin approval. You can manage
-                        its content after approval.
-                      </p>
-                    )}
-
-                    {course.status === "rejected" && (
-                      <p className="mt-2 text-sm text-destructive">
-                        Your course was rejected. Please contact the admin for
-                        further instructions.
-                      </p>
-                    )}
-
-                    {course.status === "approved" && (
-                      <Link
-                        to={`/instructor/courses/${course.id}/content`}
-                        className="mt-3 inline-flex rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
-                      >
-                        Manage Content
-                      </Link>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <InstructorCoursesPanel
+            courses={instructorCourses}
+            loading={coursesLoading}
+            error={coursesError}
+          />
         )}
       </div>
     </main>

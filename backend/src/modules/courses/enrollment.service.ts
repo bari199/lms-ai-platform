@@ -1,8 +1,9 @@
 import { pool } from "../../config/db.js";
 import { getCourseThumbnailUrl } from "./courses.storage.js";
+
 export async function enrollStudent(studentId: string, courseId: string) {
   const courseResult = await pool.query(
-    `SELECT id, title, status
+    `SELECT id, title, status, price
      FROM courses
      WHERE id = $1`,
     [courseId],
@@ -12,8 +13,27 @@ export async function enrollStudent(studentId: string, courseId: string) {
     return { error: "COURSE_NOT_FOUND" as const };
   }
 
-  if (courseResult.rows[0].status !== "approved") {
+  const course = courseResult.rows[0];
+
+  if (course.status !== "approved") {
     return { error: "COURSE_NOT_AVAILABLE" as const };
+  }
+
+  // Paid courses require a successful Stripe payment.
+  if (Number(course.price) > 0) {
+    const paymentResult = await pool.query(
+      `SELECT id
+       FROM payments
+       WHERE user_id = $1
+         AND course_id = $2
+         AND status = 'success'
+       LIMIT 1`,
+      [studentId, courseId],
+    );
+
+    if (paymentResult.rows.length === 0) {
+      return { error: "PAYMENT_REQUIRED" as const };
+    }
   }
 
   const enrollmentResult = await pool.query(

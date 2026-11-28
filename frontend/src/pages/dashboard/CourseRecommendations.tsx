@@ -51,15 +51,52 @@ export default function CourseRecommendations() {
     setMessage("");
 
     try {
+      const course = courses.find((item) => item.id === courseId);
+
+      if (!course) {
+        throw new Error("Course not found.");
+      }
+
+      const price = Number(course.price);
+
+      if (!Number.isFinite(price) || price < 0) {
+        throw new Error("Invalid course price.");
+      }
+
+      // Paid course: Create Stripe Checkout Session
+      if (price > 0) {
+        const response = await api.post("/payments/checkout-session", {
+          courseId,
+        });
+
+        const checkoutUrl = response.data?.data?.checkoutUrl;
+
+        if (!checkoutUrl) {
+          throw new Error("Stripe checkout URL was not returned.");
+        }
+
+        setMessage("Redirecting to secure payment...");
+
+        window.location.assign(checkoutUrl);
+        return;
+      }
+
+      // Free course: Direct enrollment
       const response = await api.post(`/courses/${courseId}/enroll`);
+
       setMessage(response.data?.message || "Enrollment successful.");
 
       setCourses((previous) =>
         previous.filter((course) => course.id !== courseId),
       );
-    } catch (err) {
+    } catch (err: any) {
       console.error("Recommendation enrollment failed:", err);
-      setMessage("Enrollment failed. Please try again.");
+
+      setMessage(
+        err.response?.data?.message ||
+          err.message ||
+          "Enrollment failed. Please try again.",
+      );
     } finally {
       setEnrollingId("");
     }
@@ -163,8 +200,12 @@ export default function CourseRecommendations() {
                   className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
                 >
                   {enrollingId === course.id
-                    ? "Enrolling..."
-                    : "Enroll in Course"}
+                    ? Number(course.price) > 0
+                      ? "Redirecting to payment..."
+                      : "Enrolling..."
+                    : Number(course.price) > 0
+                      ? "Pay & Enroll"
+                      : "Enroll for Free"}
                 </button>
               </div>
             </article>

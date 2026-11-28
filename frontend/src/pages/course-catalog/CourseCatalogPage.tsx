@@ -4,15 +4,11 @@ import { useSelector } from "react-redux";
 import type { RootState } from "@/store";
 import api from "@/services/api";
 
-interface Course {
-  id: string;
-  title: string;
-  description: string | null;
-  category: string | null;
-  difficulty: string | null;
-  thumbnail_url: string | null;
-  price: number | string;
-}
+import type { Course } from "@/components/course-catalog/CourseCard";
+import CourseCatalogHeader from "@/components/course-catalog/CourseCatalogHeader";
+import CourseFilters from "@/components/course-catalog/CourseFilters";
+import CourseGrid from "@/components/course-catalog/CourseGrid";
+import CoursePagination from "@/components/course-catalog/CoursePagination";
 
 interface CourseCatalogResponse {
   courses: Course[];
@@ -106,21 +102,41 @@ export default function CourseCatalogPage() {
       return;
     }
 
+    const course = courses.find((item) => item.id === courseId);
+
+    if (!course) return;
+
     setEnrollingId(courseId);
     setEnrollMessage("");
     setEnrollSuccess(false);
 
     try {
+      if (Number(course.price) > 0) {
+        const response = await api.post("/payments/checkout-session", {
+          courseId,
+        });
+
+        const checkoutUrl = response.data?.data?.checkoutUrl;
+
+        if (!checkoutUrl) {
+          throw new Error("Stripe Checkout URL was not returned.");
+        }
+
+        window.location.assign(checkoutUrl);
+        return;
+      }
+
+      // Free courses can be enrolled directly.
       const response = await api.post(`/courses/${courseId}/enroll`);
 
       setEnrollSuccess(true);
       setEnrollMessage(response.data?.message || "Enrollment successful.");
     } catch (error) {
-      console.error("Course enrollment failed:", error);
+      console.error("Course enrollment/payment failed:", error);
 
       setEnrollSuccess(false);
       setEnrollMessage(
-        "Enrollment failed. Please check your login and try again.",
+        "Unable to start enrollment or payment. Please try again.",
       );
     } finally {
       setEnrollingId("");
@@ -136,201 +152,113 @@ export default function CourseCatalogPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 text-foreground">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8">
-          <p className="mb-2 text-sm font-medium text-muted-foreground">
-            LEARN SOMETHING NEW
-          </p>
+    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:py-12">
+      <div className="mx-auto max-w-7xl space-y-8">
+        <CourseCatalogHeader />
 
-          <h1 className="text-3xl font-bold">Course Catalog</h1>
+        <CourseFilters
+          search={search}
+          category={category}
+          difficulty={difficulty}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onCategoryChange={(value) => {
+            setCategory(value);
+            setPage(1);
+          }}
+          onDifficultyChange={(value) => {
+            setDifficulty(value);
+            setPage(1);
+          }}
+          onReset={resetFilters}
+        />
 
-          <p className="mt-2 text-muted-foreground">
-            Explore courses and find your next learning goal.
-          </p>
-        </header>
+        <section aria-label="Course results">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">
+                Available courses
+              </h2>
+              <p
+                className="mt-1 text-sm text-muted-foreground"
+                aria-live="polite"
+              >
+                {pagination.total} course(s) found
+              </p>
+            </div>
 
-        <section
-          aria-label="Course filters"
-          className="mb-8 grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <input
-            type="search"
-            aria-label="Search courses"
-            placeholder="Search courses..."
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            className="w-full rounded-lg border bg-background px-3 py-2"
-          />
+            {loading && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Loading courses...
+              </p>
+            )}
+          </div>
 
-          <input
-            type="text"
-            aria-label="Filter by category"
-            placeholder="Category (e.g. Programming)"
-            value={category}
-            onChange={(event) => {
-              setCategory(event.target.value);
-              setPage(1);
-            }}
-            className="w-full rounded-lg border bg-background px-3 py-2"
-          />
+          {error && (
+            <div
+              className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6"
+              role="alert"
+            >
+              <p className="text-sm text-destructive">{error}</p>
 
-          <select
-            aria-label="Filter by difficulty"
-            value={difficulty}
-            onChange={(event) => {
-              setDifficulty(event.target.value);
-              setPage(1);
-            }}
-            className="w-full rounded-lg border bg-background px-3 py-2"
-          >
-            <option value="">All difficulty levels</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
+              <button
+                type="button"
+                onClick={() => setRetryCount((count) => count + 1)}
+                className="mt-3 text-sm font-semibold text-primary hover:underline"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="rounded-lg border px-4 py-2 font-medium hover:bg-muted"
-          >
-            Clear filters
-          </button>
-        </section>
+          {!error && !loading && courses.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+              <h3 className="text-lg font-bold">No courses found</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                No published courses match your filters. Try changing your
+                search criteria.
+              </p>
+            </div>
+          )}
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {pagination.total} course(s) found
-          </p>
+          {!error && courses.length > 0 && (
+            <CourseGrid
+              courses={courses}
+              enrollingId={enrollingId}
+              onEnroll={(courseId) => void handleEnroll(courseId)}
+            />
+          )}
 
-          {loading && (
-            <p role="status" className="text-sm text-muted-foreground">
-              Loading courses...
+          {enrollMessage && (
+            <p
+              className={`mt-6 text-sm ${
+                enrollSuccess ? "text-green-600" : "text-destructive"
+              }`}
+              role="status"
+            >
+              {enrollMessage}{" "}
+              {enrollSuccess && (
+                <Link
+                  to="/my-courses"
+                  className="font-semibold underline underline-offset-4"
+                >
+                  View My Courses
+                </Link>
+              )}
             </p>
           )}
-        </div>
 
-        {error && (
-          <div className="mb-6" role="alert">
-            <p className="text-destructive">{error}</p>
-
-            <button
-              type="button"
-              onClick={() => setRetryCount((count) => count + 1)}
-              className="mt-2 underline"
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {!error && !loading && courses.length === 0 && (
-          <p className="rounded-xl border p-8 text-center text-muted-foreground">
-            No published courses match your filters.
-          </p>
-        )}
-
-        {!error && courses.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => (
-              <article
-                key={course.id}
-                className="overflow-hidden rounded-xl border bg-card text-card-foreground"
-              >
-                {course.thumbnail_url && (
-                  <img
-                    src={course.thumbnail_url}
-                    alt=""
-                    className="h-44 w-full object-cover"
-                    loading="lazy"
-                  />
-                )}
-
-                <div className="space-y-3 p-5">
-                  <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                    {course.category && <span>{course.category}</span>}
-
-                    {course.difficulty && <span>{course.difficulty}</span>}
-                  </div>
-
-                  <h2 className="text-xl font-semibold">{course.title}</h2>
-
-                  <p className="text-sm text-muted-foreground">
-                    {course.description || "No course description available."}
-                  </p>
-
-                  <p className="font-semibold">
-                    {Number(course.price) === 0
-                      ? "Free"
-                      : Number.isFinite(Number(course.price))
-                        ? `₹${Number(course.price).toLocaleString("en-IN")}`
-                        : "Price unavailable"}
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleEnroll(course.id)}
-                    disabled={enrollingId !== ""}
-                    className="w-full rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {enrollingId === course.id
-                      ? "Enrolling..."
-                      : "Enroll in Course"}
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {enrollMessage && (
-          <p
-            className={`mt-4 text-sm ${
-              enrollSuccess ? "text-green-600" : "text-destructive"
-            }`}
-            role="status"
-          >
-            {enrollMessage}{" "}
-            {enrollSuccess && (
-              <Link to="/my-courses" className="underline">
-                View My Courses
-              </Link>
-            )}
-          </p>
-        )}
-
-        {!error && pagination.totalPages > 1 && (
-          <nav
-            aria-label="Course pagination"
-            className="mt-8 flex items-center justify-center gap-4"
-          >
-            <button
-              type="button"
-              disabled={loading || page <= 1}
-              onClick={() => setPage((current) => current - 1)}
-              className="rounded-lg border px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Previous
-            </button>
-
-            <span className="text-sm" aria-live="polite">
-              Page {pagination.page} of {pagination.totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={loading || page >= pagination.totalPages}
-              onClick={() => setPage((current) => current + 1)}
-              className="rounded-lg border px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Next
-            </button>
-          </nav>
-        )}
+          {!error && (
+            <CoursePagination
+              page={page}
+              totalPages={pagination.totalPages}
+              loading={loading}
+              onPageChange={setPage}
+            />
+          )}
+        </section>
       </div>
     </main>
   );

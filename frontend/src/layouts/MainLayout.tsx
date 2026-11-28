@@ -1,13 +1,144 @@
-import type { ReactNode } from "react";
+import { useState } from "react";
+import { Link, NavLink, Outlet } from "react-router";
+import { useSelector } from "react-redux";
+import { Menu, X, GraduationCap } from "lucide-react";
+import type { RootState } from "@/store";
 
-interface MainLayoutProps {
-  children: ReactNode;
-}
+const navItems = [
+  { label: "Home", to: "/" },
+  { label: "Explore Courses", to: "/courses" },
+  { label: "My Learning", to: "/my-courses" },
+];
 
-export default function MainLayout({ children }: MainLayoutProps) {
+export default function MainLayout() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isAuthenticated = useSelector(
+    (state: RootState) => state.auth.isAuthenticated,
+  );
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-medium transition-colors hover:text-primary ${
+      isActive ? "text-primary" : "text-muted-foreground"
+    }`;
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main>{children}</main>
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <GraduationCap size={21} />
+            </span>
+            <span className="text-lg font-bold tracking-tight">
+              AI - <span className="text-primary">LMS</span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-8 md:flex">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                className={navLinkClass}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-3 md:flex">
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="rounded-lg p-2 hover:bg-muted md:hidden"
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav className="border-t border-border px-4 py-4 md:hidden">
+            <div className="flex flex-col gap-4">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === "/"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={navLinkClass}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <div className="flex gap-3">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-lg border border-border px-4 py-2.5 text-center text-sm font-semibold"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main className="min-h-[calc(100vh-4rem)]">
+        <Outlet />
+      </main>
+
+      <footer className="border-t border-border/70 py-6">
+        <div className="mx-auto max-w-7xl px-4 text-center text-sm text-muted-foreground sm:px-6 lg:px-8">
+          © {new Date().getFullYear()} Coder Bari LMS. All rights reserved.
+        </div>
+      </footer>
     </div>
   );
 }

@@ -662,278 +662,383 @@ export default function CourseContentManagerPage() {
 
   if (!courseId) {
     return (
-      <main className="p-6">
-        <p role="alert">Course ID is missing.</p>
-
-        <button
-          type="button"
-          onClick={() => navigate("/instructor/courses/new")}
-          className="mt-4 rounded-lg border px-4 py-2"
-        >
-          Back to Create Course
-        </button>
+      <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
+        <div className="mx-auto max-w-3xl rounded-2xl border bg-card p-8 shadow-sm">
+          <p role="alert" className="font-medium text-destructive">
+            Course ID is missing.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/instructor/courses/new")}
+            className="mt-5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Back to Create Course
+          </button>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-3xl space-y-8">
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-7xl space-y-6">
         <button
           type="button"
-          onClick={() => navigate("/instructor/courses/new")}
-          className="text-sm text-muted-foreground hover:underline"
+          onClick={() => navigate("/instructor/courses")}
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          ← Back to Create Course
+          <span aria-hidden="true">←</span>
+          Back to My Courses
         </button>
 
-        <header>
-          <h1 className="text-3xl font-bold">Course Content Manager</h1>
+        <header className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+              <div className="max-w-3xl">
+                <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary">
+                  INSTRUCTOR WORKSPACE
+                </p>
+                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  Course Content Manager
+                </h1>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+                  Build your course structure, upload lecture videos and
+                  learning resources, review student engagement, and share
+                  important updates.
+                </p>
+                <p className="mt-4 break-all text-xs text-muted-foreground">
+                  Course ID: {courseId}
+                </p>
+              </div>
 
-          <p className="mt-2 text-sm text-muted-foreground">
-            Create, edit, and delete modules, and upload lecture videos to
-            MinIO.
-          </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate("/instructor/courses")}
+                  className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
+                >
+                  My Courses
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/instructor/courses/new")}
+                  className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  Create Course
+                </button>
+              </div>
+            </div>
+          </div>
 
-          <p className="mt-1 break-all text-xs text-muted-foreground">
-            Course ID: {courseId}
-          </p>
+          <div className="grid grid-cols-2 border-t bg-muted/20 sm:grid-cols-4">
+            <div className="border-b p-5 sm:border-b-0 sm:border-r">
+              <p className="text-xs font-medium text-muted-foreground">
+                Modules
+              </p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">
+                {modules.length}
+              </p>
+            </div>
+            <div className="border-b p-5 sm:border-b-0 sm:border-r">
+              <p className="text-xs font-medium text-muted-foreground">
+                Lectures
+              </p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">
+                {lectures.length}
+              </p>
+            </div>
+            <div className="border-r p-5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Resources
+              </p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">
+                {lectures.reduce(
+                  (total, lecture) =>
+                    total + (lecture.resource_urls?.length ?? 0),
+                  0,
+                )}
+              </p>
+            </div>
+            <div className="p-5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Enrolled Students
+              </p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">
+                {analytics?.overview.enrolled_students ?? "—"}
+              </p>
+            </div>
+          </div>
         </header>
 
         {error && (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-destructive p-3 text-sm"
+            className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
           >
             {error}
-          </p>
+          </div>
         )}
 
         {message && (
-          <p role="status" className="rounded-lg border p-3 text-sm">
+          <div
+            role="status"
+            className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400"
+          >
             {message}
-          </p>
+          </div>
         )}
 
         {loadingContent ? (
-          <section className="rounded-xl border bg-card p-6" aria-live="polite">
+          <section
+            className="rounded-2xl border bg-card p-8 text-sm text-muted-foreground shadow-sm"
+            aria-live="polite"
+          >
             Loading course content...
           </section>
         ) : (
           <>
-            <section className="space-y-4 rounded-xl border bg-card p-6">
-              <h2 className="text-xl font-semibold">1. Create Module</h2>
-
-              <form onSubmit={handleCreateModule} className="space-y-4">
+            <section className="grid gap-6 xl:grid-cols-2">
+              <div className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
                 <div>
-                  <label
-                    htmlFor="module-title"
-                    className="mb-2 block font-medium"
-                  >
-                    Module title
-                  </label>
-
-                  <input
-                    id="module-title"
-                    type="text"
-                    required
-                    maxLength={200}
-                    value={moduleTitle}
-                    onChange={(event) => setModuleTitle(event.target.value)}
-                    placeholder="Introduction"
-                    className="w-full rounded-lg border bg-background px-3 py-2"
-                  />
+                  <p className="text-xs font-bold tracking-wider text-primary">
+                    COURSE STRUCTURE
+                  </p>
+                  <h2 className="mt-2 text-xl font-bold tracking-tight">
+                    1. Create Module
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Divide your course into clear learning sections.
+                  </p>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="module-order"
-                    className="mb-2 block font-medium"
-                  >
-                    Module order
-                  </label>
-
-                  <input
-                    id="module-order"
-                    type="number"
-                    min="1"
-                    step="1"
-                    required
-                    value={moduleOrder}
-                    onChange={(event) => setModuleOrder(event.target.value)}
-                    className="w-full rounded-lg border bg-background px-3 py-2"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-                >
-                  {loading ? "Please wait..." : "Create Module"}
-                </button>
-              </form>
-            </section>
-
-            <section className="space-y-4 rounded-xl border bg-card p-6">
-              <h2 className="text-xl font-semibold">2. Manage Modules</h2>
-
-              {modules.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No modules found. Create your first module above.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {modules.map((module) => (
-                    <div
-                      key={module.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
-                    >
-                      <div className="min-w-0">
-                        <p className="break-words font-medium">
-                          {module.order_index}. {module.title}
-                        </p>
-
-                        <p className="text-sm text-muted-foreground">
-                          {module.lectures?.length ?? 0} lectures
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => startEditingModule(module)}
-                          disabled={loading}
-                          className="rounded-md border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50"
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteModule(module)}
-                          disabled={loading}
-                          className="rounded-md border border-destructive px-3 py-2 text-sm text-destructive hover:bg-destructive/10 disabled:opacity-50"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {editingModuleId && (
-                <form
-                  onSubmit={handleUpdateModule}
-                  className="space-y-4 border-t pt-4"
-                >
-                  <h3 className="font-semibold">Edit Module</h3>
-
-                  <div>
+                <form onSubmit={handleCreateModule} className="space-y-4">
+                  <div className="space-y-2">
                     <label
-                      htmlFor="edit-module-title"
-                      className="mb-2 block text-sm font-medium"
+                      htmlFor="module-title"
+                      className="text-sm font-semibold"
                     >
                       Module title
                     </label>
-
                     <input
-                      id="edit-module-title"
+                      id="module-title"
                       type="text"
                       required
                       maxLength={200}
-                      value={editingModuleTitle}
-                      onChange={(event) =>
-                        setEditingModuleTitle(event.target.value)
-                      }
-                      className="w-full rounded-lg border bg-background px-3 py-2"
+                      value={moduleTitle}
+                      onChange={(event) => setModuleTitle(event.target.value)}
+                      placeholder="e.g. Introduction to Web Development"
+                      className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
-                  <div>
+                  <div className="space-y-2">
                     <label
-                      htmlFor="edit-module-order"
-                      className="mb-2 block text-sm font-medium"
+                      htmlFor="module-order"
+                      className="text-sm font-semibold"
                     >
                       Module order
                     </label>
-
                     <input
-                      id="edit-module-order"
+                      id="module-order"
                       type="number"
                       min="1"
                       step="1"
                       required
-                      value={editingModuleOrder}
-                      onChange={(event) =>
-                        setEditingModuleOrder(event.target.value)
-                      }
-                      className="w-full rounded-lg border bg-background px-3 py-2"
+                      value={moduleOrder}
+                      onChange={(event) => setModuleOrder(event.target.value)}
+                      className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-                    >
-                      {loading ? "Saving..." : "Save Changes"}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={cancelEditingModule}
-                      className="rounded-lg border px-4 py-2 disabled:opacity-50"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  >
+                    {loading ? "Please wait..." : "Create Module"}
+                  </button>
                 </form>
-              )}
-            </section>
-
-            <section className="space-y-4 rounded-xl border bg-card p-6">
-              <h2 className="text-xl font-semibold">3. Upload Lecture Video</h2>
-
-              <div>
-                <label
-                  htmlFor="module-select"
-                  className="mb-2 block font-medium"
-                >
-                  Select a module
-                </label>
-
-                <select
-                  id="module-select"
-                  required
-                  value={selectedModuleId}
-                  onChange={(event) =>
-                    handleModuleSelection(event.target.value)
-                  }
-                  className="w-full rounded-lg border bg-background px-3 py-2"
-                >
-                  <option value="">Choose a module</option>
-
-                  {modules.map((module) => (
-                    <option key={module.id} value={module.id}>
-                      {module.order_index}. {module.title}
-                    </option>
-                  ))}
-                </select>
               </div>
 
-              <form onSubmit={handleUploadLecture} className="space-y-4">
+              <div className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
                 <div>
+                  <p className="text-xs font-bold tracking-wider text-primary">
+                    CONTENT ORGANIZATION
+                  </p>
+                  <h2 className="mt-2 text-xl font-bold tracking-tight">
+                    2. Manage Modules
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Edit module names and control their display order.
+                  </p>
+                </div>
+
+                {modules.length === 0 ? (
+                  <div className="rounded-xl border border-dashed p-6 text-center">
+                    <p className="text-sm font-medium">No modules yet</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Create your first module to start adding lectures.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="max-h-[440px] space-y-3 overflow-y-auto pr-1">
+                    {modules.map((module) => (
+                      <div
+                        key={module.id}
+                        className="flex flex-col justify-between gap-3 rounded-xl border bg-background p-4 sm:flex-row sm:items-center"
+                      >
+                        <div className="min-w-0">
+                          <p className="break-words font-semibold">
+                            <span className="mr-2 text-primary">
+                              {String(module.order_index).padStart(2, "0")}
+                            </span>
+                            {module.title}
+                          </p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {module.lectures?.length ?? 0} lectures
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEditingModule(module)}
+                            disabled={loading}
+                            className="rounded-lg border px-3 py-2 text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-50"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteModule(module)}
+                            disabled={loading}
+                            className="rounded-lg border border-destructive/30 px-3 py-2 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {editingModuleId && (
+                  <form
+                    onSubmit={handleUpdateModule}
+                    className="space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-4"
+                  >
+                    <div>
+                      <h3 className="font-bold">Edit Module</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Update the selected module details.
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="edit-module-title"
+                        className="text-sm font-semibold"
+                      >
+                        Module title
+                      </label>
+                      <input
+                        id="edit-module-title"
+                        type="text"
+                        required
+                        maxLength={200}
+                        value={editingModuleTitle}
+                        onChange={(event) =>
+                          setEditingModuleTitle(event.target.value)
+                        }
+                        className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="edit-module-order"
+                        className="text-sm font-semibold"
+                      >
+                        Module order
+                      </label>
+                      <input
+                        id="edit-module-order"
+                        type="number"
+                        min="1"
+                        step="1"
+                        required
+                        value={editingModuleOrder}
+                        onChange={(event) =>
+                          setEditingModuleOrder(event.target.value)
+                        }
+                        className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                      >
+                        {loading ? "Saving..." : "Save Changes"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={cancelEditingModule}
+                        className="rounded-xl border px-4 py-2.5 text-sm font-semibold hover:bg-muted disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </section>
+
+            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-primary">
+                  VIDEO CONTENT
+                </p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                  3. Upload Lecture Video
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Add a lecture to a module and upload its video file.
+                </p>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="module-select"
+                    className="text-sm font-semibold"
+                  >
+                    Select a module
+                  </label>
+                  <select
+                    id="module-select"
+                    required
+                    value={selectedModuleId}
+                    onChange={(event) =>
+                      handleModuleSelection(event.target.value)
+                    }
+                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="">Choose a module</option>
+                    {modules.map((module) => (
+                      <option key={module.id} value={module.id}>
+                        {module.order_index}. {module.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
                   <label
                     htmlFor="lecture-title"
-                    className="mb-2 block font-medium"
+                    className="text-sm font-semibold"
                   >
                     Lecture title
                   </label>
-
                   <input
                     id="lecture-title"
                     type="text"
@@ -941,19 +1046,18 @@ export default function CourseContentManagerPage() {
                     maxLength={200}
                     value={lectureTitle}
                     onChange={(event) => setLectureTitle(event.target.value)}
-                    placeholder="Getting started"
-                    className="w-full rounded-lg border bg-background px-3 py-2"
+                    placeholder="e.g. What is HTML?"
+                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <label
                     htmlFor="lecture-order"
-                    className="mb-2 block font-medium"
+                    className="text-sm font-semibold"
                   >
                     Lecture order
                   </label>
-
                   <input
                     id="lecture-order"
                     type="number"
@@ -962,62 +1066,89 @@ export default function CourseContentManagerPage() {
                     required
                     value={lectureOrder}
                     onChange={(event) => setLectureOrder(event.target.value)}
-                    className="w-full rounded-lg border bg-background px-3 py-2"
+                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <label
                     htmlFor="lecture-video"
-                    className="mb-2 block font-medium"
+                    className="text-sm font-semibold"
                   >
                     Video file
                   </label>
-
                   <input
                     id="lecture-video"
                     type="file"
                     accept="video/*"
                     required
                     onChange={handleVideoChange}
-                    className="w-full rounded-lg border bg-background px-3 py-2"
+                    className="w-full rounded-xl border bg-background p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"
                   />
-
                   {videoFile && (
-                    <p className="mt-2 break-all text-sm text-muted-foreground">
+                    <p className="break-all text-xs text-muted-foreground">
                       Selected: {videoFile.name} (
                       {(videoFile.size / (1024 * 1024)).toFixed(1)} MB)
                     </p>
                   )}
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={
-                    loading ||
-                    !selectedModuleId ||
-                    !videoFile ||
-                    modules.length === 0
-                  }
-                  className="w-full rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground disabled:opacity-50"
-                >
-                  {loading ? "Uploading..." : "Create Lecture & Upload Video"}
-                </button>
-              </form>
+              <div className="rounded-xl border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground">
+                Video duration is detected from the selected file before upload.
+                Supported video types are controlled by the existing browser
+                file selection and backend upload validation.
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const form = document.getElementById(
+                    "lecture-upload-form",
+                  ) as HTMLFormElement | null;
+                  form?.requestSubmit();
+                }}
+                disabled={
+                  loading ||
+                  !selectedModuleId ||
+                  !videoFile ||
+                  modules.length === 0
+                }
+                className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? "Uploading..." : "Create Lecture & Upload Video"}
+              </button>
+              <form
+                id="lecture-upload-form"
+                onSubmit={handleUploadLecture}
+                className="hidden"
+              />
             </section>
 
-            <section className="space-y-4 rounded-xl border bg-card p-6">
-              <h2 className="text-xl font-semibold">4. Upload PDF / Slides</h2>
+            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-primary">
+                  LEARNING MATERIALS
+                </p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                  4. Upload PDF / Slides
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Attach PDF or PowerPoint resources to an existing lecture.
+                </p>
+              </div>
 
-              <form onSubmit={handleUploadResource} className="space-y-4">
-                <div>
+              <form
+                onSubmit={handleUploadResource}
+                className="grid gap-5 lg:grid-cols-2"
+              >
+                <div className="space-y-2">
                   <label
                     htmlFor="resource-lecture"
-                    className="mb-2 block font-medium"
+                    className="text-sm font-semibold"
                   >
                     Select lecture
                   </label>
-
                   <select
                     id="resource-lecture"
                     required
@@ -1025,10 +1156,9 @@ export default function CourseContentManagerPage() {
                     onChange={(event) =>
                       setSelectedLectureId(event.target.value)
                     }
-                    className="w-full rounded-lg border bg-background px-3 py-2"
+                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Choose a lecture</option>
-
                     {lectures.map((lecture) => (
                       <option key={lecture.id} value={lecture.id}>
                         {lecture.moduleTitle} — {lecture.title}
@@ -1037,81 +1167,112 @@ export default function CourseContentManagerPage() {
                   </select>
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <label
                     htmlFor="lecture-resource"
-                    className="mb-2 block font-medium"
+                    className="text-sm font-semibold"
                   >
                     PDF or PowerPoint file
                   </label>
-
                   <input
                     id="lecture-resource"
                     type="file"
                     accept=".pdf,.ppt,.pptx"
                     required
                     onChange={handleResourceFileChange}
-                    className="w-full rounded-lg border bg-background px-3 py-2"
+                    className="w-full rounded-xl border bg-background p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"
                   />
-
                   {resourceFile && (
-                    <p className="mt-2 break-all text-sm text-muted-foreground">
+                    <p className="break-all text-xs text-muted-foreground">
                       Selected: {resourceFile.name} (
                       {(resourceFile.size / (1024 * 1024)).toFixed(1)} MB)
                     </p>
                   )}
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading || !selectedLectureId || !resourceFile}
-                  className="w-full rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground disabled:opacity-50"
-                >
-                  {loading ? "Uploading..." : "Upload Resource"}
-                </button>
+                <div className="flex flex-col justify-end gap-2 lg:col-span-2">
+                  <p className="text-xs text-muted-foreground">
+                    Allowed formats: PDF, PPT, PPTX. Maximum file size: 20 MB.
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={loading || !selectedLectureId || !resourceFile}
+                    className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
+                  >
+                    {loading ? "Uploading..." : "Upload Resource"}
+                  </button>
+                </div>
               </form>
             </section>
 
-            <section className="rounded-xl border bg-card p-6">
-              <h2 className="text-xl font-semibold">5. Uploaded Lectures</h2>
+            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-primary">
+                  COURSE LIBRARY
+                </p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                  5. Uploaded Lectures
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Review the lectures and attached resources in each module.
+                </p>
+              </div>
 
               {lectures.length === 0 ? (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  No lectures have been uploaded yet.
-                </p>
+                <div className="rounded-xl border border-dashed p-8 text-center">
+                  <p className="font-semibold">No lectures uploaded yet</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Upload your first lecture video to see it listed here.
+                  </p>
+                </div>
               ) : (
-                <div className="mt-4 space-y-4">
+                <div className="space-y-5">
                   {modules
                     .filter((module) => (module.lectures?.length ?? 0) > 0)
                     .map((module) => (
-                      <div key={module.id} className="space-y-2">
-                        <h3 className="font-medium">
-                          {module.order_index}. {module.title}
-                        </h3>
+                      <div key={module.id} className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                          <h3 className="font-bold">
+                            {module.order_index}. {module.title}
+                          </h3>
+                          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                            {module.lectures?.length ?? 0} lectures
+                          </span>
+                        </div>
 
-                        <ul className="space-y-2">
+                        <ul className="grid gap-3 lg:grid-cols-2">
                           {[...(module.lectures ?? [])]
                             .sort((a, b) => a.order_index - b.order_index)
                             .map((lecture) => (
                               <li
                                 key={lecture.id}
-                                className="rounded-lg border p-3"
+                                className="rounded-xl border bg-background p-4"
                               >
-                                <p className="font-medium">
-                                  {lecture.order_index}. {lecture.title}
-                                </p>
-
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                  {lecture.video_url
-                                    ? "Video uploaded"
-                                    : "Lecture created"}
-                                </p>
-
-                                <p className="text-sm text-muted-foreground">
-                                  {(lecture.resource_urls?.length ?? 0) > 0
-                                    ? `${lecture.resource_urls!.length} resource file(s) uploaded`
-                                    : "No PDF or slides uploaded"}
-                                </p>
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <p className="break-words font-semibold">
+                                      <span className="mr-2 text-primary">
+                                        {lecture.order_index}.
+                                      </span>
+                                      {lecture.title}
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                      {lecture.video_url
+                                        ? "Video uploaded"
+                                        : "Lecture created"}
+                                    </p>
+                                  </div>
+                                  <span className="shrink-0 rounded-lg bg-muted px-2.5 py-1 text-xs font-medium">
+                                    Lecture
+                                  </span>
+                                </div>
+                                <div className="mt-4 border-t pt-3">
+                                  <p className="text-xs text-muted-foreground">
+                                    {(lecture.resource_urls?.length ?? 0) > 0
+                                      ? `${lecture.resource_urls!.length} resource file(s) uploaded`
+                                      : "No PDF or slides uploaded"}
+                                  </p>
+                                </div>
                               </li>
                             ))}
                         </ul>
@@ -1121,9 +1282,14 @@ export default function CourseContentManagerPage() {
               )}
             </section>
 
-            <section className="space-y-5 rounded-xl border bg-card p-6">
+            <section className="space-y-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
               <div>
-                <h2 className="text-xl font-semibold">6. Course Analytics</h2>
+                <p className="text-xs font-bold tracking-wider text-primary">
+                  PERFORMANCE OVERVIEW
+                </p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                  6. Course Analytics
+                </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Track student engagement, lecture completion and quiz
                   performance.
@@ -1131,45 +1297,46 @@ export default function CourseContentManagerPage() {
               </div>
 
               {analyticsLoading && (
-                <p className="text-sm text-muted-foreground">
+                <div className="rounded-xl border bg-muted/20 p-5 text-sm text-muted-foreground">
                   Loading analytics...
-                </p>
+                </div>
               )}
 
               {analyticsError && (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+                >
                   {analyticsError}
                 </p>
               )}
 
               {!analyticsLoading && !analyticsError && analytics && (
                 <>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-lg border p-4">
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="rounded-xl border bg-background p-5">
                       <p className="text-sm text-muted-foreground">
                         Enrolled Students
                       </p>
-                      <p className="mt-2 text-2xl font-bold">
+                      <p className="mt-2 text-3xl font-bold tabular-nums">
                         {analytics.overview.enrolled_students}
                       </p>
                     </div>
-
-                    <div className="rounded-lg border p-4">
+                    <div className="rounded-xl border bg-background p-5">
                       <p className="text-sm text-muted-foreground">
                         Average Quiz Score
                       </p>
-                      <p className="mt-2 text-2xl font-bold">
+                      <p className="mt-2 text-3xl font-bold tabular-nums">
                         {analytics.overview.average_quiz_score !== null
                           ? `${analytics.overview.average_quiz_score}%`
                           : "N/A"}
                       </p>
                     </div>
-
-                    <div className="rounded-lg border p-4">
+                    <div className="rounded-xl border bg-background p-5">
                       <p className="text-sm text-muted-foreground">
                         Average Quiz Duration
                       </p>
-                      <p className="mt-2 text-2xl font-bold">
+                      <p className="mt-2 text-3xl font-bold tabular-nums">
                         {analytics.overview.average_quiz_duration_seconds !==
                         null
                           ? `${Math.floor(
@@ -1182,72 +1349,72 @@ export default function CourseContentManagerPage() {
                           : "N/A"}
                       </p>
                     </div>
-
-                    <div className="rounded-lg border p-4">
+                    <div className="rounded-xl border bg-background p-5">
                       <p className="text-sm text-muted-foreground">
                         Submitted Attempts
                       </p>
-                      <p className="mt-2 text-2xl font-bold">
+                      <p className="mt-2 text-3xl font-bold tabular-nums">
                         {analytics.overview.submitted_attempts}
                       </p>
                     </div>
                   </div>
 
-                  <div>
-                    <h3 className="mb-3 text-lg font-semibold">
-                      Per-Lecture Drop-off
-                    </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-lg font-bold">
+                        Per-Lecture Drop-off
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Compare lecture starts, completions and drop-off rates.
+                      </p>
+                    </div>
 
                     {analytics.lecture_analytics.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">
+                      <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
                         No lecture analytics available yet.
-                      </p>
+                      </div>
                     ) : (
                       <div className="space-y-3">
                         {analytics.lecture_analytics.map((lecture) => (
                           <div
                             key={lecture.lecture_id}
-                            className="rounded-lg border p-4"
+                            className="rounded-xl border bg-background p-5"
                           >
-                            <h4 className="font-medium">
+                            <h4 className="break-words font-semibold">
                               {lecture.lecture_title}
                             </h4>
-
-                            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                               <div>
                                 <p className="text-xs text-muted-foreground">
                                   Started
                                 </p>
-                                <p className="font-semibold">
+                                <p className="mt-1 text-lg font-bold tabular-nums">
                                   {lecture.started_students}
                                 </p>
                               </div>
-
                               <div>
                                 <p className="text-xs text-muted-foreground">
                                   Completed
                                 </p>
-                                <p className="font-semibold">
+                                <p className="mt-1 text-lg font-bold tabular-nums">
                                   {lecture.completed_students}
                                 </p>
                               </div>
-
                               <div>
                                 <p className="text-xs text-muted-foreground">
                                   Drop-off Rate
                                 </p>
-                                <p className="font-semibold">
+                                <p className="mt-1 text-lg font-bold tabular-nums">
                                   {lecture.drop_off_rate !== null
                                     ? `${lecture.drop_off_rate}%`
                                     : "N/A"}
                                 </p>
                               </div>
-
                               <div>
                                 <p className="text-xs text-muted-foreground">
                                   Lecture Duration
                                 </p>
-                                <p className="font-semibold">
+                                <p className="mt-1 text-lg font-bold tabular-nums">
                                   {lecture.duration_seconds !== null
                                     ? `${Math.floor(
                                         lecture.duration_seconds / 60,
@@ -1256,13 +1423,26 @@ export default function CourseContentManagerPage() {
                                 </p>
                               </div>
                             </div>
+                            {lecture.drop_off_rate !== null && (
+                              <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
+                                <div
+                                  className="h-full rounded-full bg-primary"
+                                  style={{
+                                    width: `${Math.min(
+                                      100,
+                                      Math.max(0, lecture.drop_off_rate),
+                                    )}%`,
+                                  }}
+                                />
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
                     )}
                   </div>
 
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs leading-5 text-muted-foreground">
                     Note: Lecture drop-off is calculated among students with
                     recorded progress. Quiz duration is an approximate
                     time-on-task metric based on submitted attempts.
@@ -1271,12 +1451,14 @@ export default function CourseContentManagerPage() {
               )}
             </section>
 
-            <section className="space-y-5 rounded-xl border bg-card p-6">
+            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
               <div>
-                <h2 className="text-xl font-semibold">
+                <p className="text-xs font-bold tracking-wider text-primary">
+                  STUDENT COMMUNICATION
+                </p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight">
                   7. Course Announcements
                 </h2>
-
                 <p className="mt-1 text-sm text-muted-foreground">
                   Publish important updates and notify all enrolled students.
                 </p>
@@ -1286,39 +1468,41 @@ export default function CourseContentManagerPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="announcement-title"
-                    className="text-sm font-medium"
+                    className="text-sm font-semibold"
                   >
                     Announcement Title
                   </label>
-
                   <input
                     id="announcement-title"
                     type="text"
                     value={announcementTitle}
-                    onChange={(e) => setAnnouncementTitle(e.target.value)}
+                    onChange={(event) =>
+                      setAnnouncementTitle(event.target.value)
+                    }
                     maxLength={200}
                     required
                     placeholder="Example: Week 1 Update"
-                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <label
                     htmlFor="announcement-message"
-                    className="text-sm font-medium"
+                    className="text-sm font-semibold"
                   >
                     Announcement Message
                   </label>
-
                   <textarea
                     id="announcement-message"
                     value={announcementMessage}
-                    onChange={(e) => setAnnouncementMessage(e.target.value)}
+                    onChange={(event) =>
+                      setAnnouncementMessage(event.target.value)
+                    }
                     required
                     rows={5}
                     placeholder="Write your announcement for enrolled students..."
-                    className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -1329,7 +1513,7 @@ export default function CourseContentManagerPage() {
                     !announcementTitle.trim() ||
                     !announcementMessage.trim()
                   }
-                  className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {announcementSubmitting
                     ? "Publishing..."

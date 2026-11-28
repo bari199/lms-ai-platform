@@ -482,6 +482,14 @@ export async function enrollInCourseController(
         });
       }
 
+      if (result.error === "PAYMENT_REQUIRED") {
+        return res.status(402).json({
+          success: false,
+          code: "PAYMENT_REQUIRED",
+          message: "Please complete payment before enrolling in this course",
+        });
+      }
+
       return res.status(400).json({
         message: "Course is not available for enrollment",
       });

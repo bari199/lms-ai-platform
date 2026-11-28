@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { BookOpen, RefreshCw } from "lucide-react";
+
 import api from "@/services/api";
+import MyCoursesHeader from "@/components/my-courses/MyCoursesHeader";
+import MyCourseCard from "@/components/my-courses/MyCourseCard";
 
 interface Enrollment {
   enrollment_id: string;
@@ -26,8 +30,10 @@ interface Certificate {
 export default function MyCoursesPage() {
   const [courses, setCourses] = useState<Enrollment[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [downloadingId, setDownloadingId] = useState("");
   const [downloadError, setDownloadError] = useState("");
 
@@ -35,6 +41,9 @@ export default function MyCoursesPage() {
     let active = true;
 
     async function loadData() {
+      setLoading(true);
+      setError("");
+
       try {
         const [coursesResult, gamificationResult] = await Promise.allSettled([
           api.get("/courses/enrollments/me"),
@@ -88,8 +97,12 @@ export default function MyCoursesPage() {
   }, []);
 
   async function handleDownloadCertificate(certificateId: string) {
+    if (downloadingId) return;
+
     setDownloadingId(certificateId);
     setDownloadError("");
+
+    let downloadUrl: string | null = null;
 
     try {
       const response = await api.get(
@@ -103,7 +116,8 @@ export default function MyCoursesPage() {
         type: "application/pdf",
       });
 
-      const downloadUrl = URL.createObjectURL(blob);
+      downloadUrl = URL.createObjectURL(blob);
+
       const link = document.createElement("a");
 
       link.href = downloadUrl;
@@ -112,143 +126,121 @@ export default function MyCoursesPage() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-
-      URL.revokeObjectURL(downloadUrl);
     } catch (err) {
       console.error("Certificate download failed:", err);
+
       setDownloadError("Certificate download failed. Please try again.");
     } finally {
+      if (downloadUrl) {
+        window.setTimeout(() => {
+          URL.revokeObjectURL(downloadUrl!);
+        }, 1000);
+      }
+
       setDownloadingId("");
     }
   }
 
+  const completedCourses = courses.filter((course) =>
+    certificates.some(
+      (certificate) => certificate.course_id === course.course_id,
+    ),
+  ).length;
+
   return (
-    <main className="min-h-screen bg-background px-6 py-10 text-foreground">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="text-3xl font-bold">My Courses</h1>
-
-        <p className="mb-8 mt-2 text-muted-foreground">
-          Continue learning from the courses you enrolled in.
-        </p>
-
-        {loading && <p role="status">Loading your courses...</p>}
-
-        {error && (
-          <p role="alert" className="text-destructive">
-            {error}
-          </p>
-        )}
+    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:py-10">
+      <div className="mx-auto max-w-6xl space-y-8">
+        <MyCoursesHeader
+          totalCourses={courses.length}
+          completedCourses={completedCourses}
+        />
 
         {downloadError && (
-          <p role="alert" className="mb-4 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+          >
             {downloadError}
           </p>
         )}
 
-        {!loading && !error && courses.length === 0 && (
-          <div className="rounded-xl border p-8 text-center">
-            <p>You haven't enrolled in any courses yet.</p>
+        {loading && (
+          <div className="rounded-2xl border border-border bg-card p-12 text-center">
+            <RefreshCw
+              size={25}
+              className="mx-auto animate-spin text-primary"
+            />
+            <p role="status" className="mt-4 text-sm text-muted-foreground">
+              Loading your courses...
+            </p>
+          </div>
+        )}
 
-            <Link to="/courses" className="mt-4 inline-block underline">
-              Browse courses
+        {error && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          </div>
+        )}
+
+        {!loading && !error && courses.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
+            <BookOpen size={40} className="mx-auto text-muted-foreground" />
+            <h2 className="mt-4 text-xl font-bold">
+              Your learning journey starts here
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              You haven't enrolled in any courses yet.
+            </p>
+            <Link
+              to="/courses"
+              className="mt-5 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"
+            >
+              Browse Courses
             </Link>
           </div>
         )}
 
         {!loading && !error && courses.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => {
-              const certificate = certificates.find(
-                (item) => item.course_id === course.course_id,
-              );
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">
+                Your enrolled courses
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Continue learning and make progress every day.
+              </p>
+            </div>
 
-              const progress = Math.min(
-                100,
-                Math.max(0, Number(course.progress_percentage) || 0),
-              );
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.map((course) => {
+                const certificate = certificates.find(
+                  (item) => item.course_id === course.course_id,
+                );
 
-              return (
-                <article
-                  key={course.enrollment_id}
-                  className="rounded-xl border bg-card p-5"
-                >
-                  {course.thumbnail_url && (
-                    <img
-                      src={course.thumbnail_url}
-                      alt=""
-                      className="mb-4 h-40 w-full rounded-lg object-cover"
-                    />
-                  )}
-
-                  <h2 className="text-xl font-semibold">{course.title}</h2>
-
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {course.description || "No course description available."}
-                  </p>
-
-                  <p className="mt-3 text-sm">Progress: {progress}%</p>
-
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full bg-primary"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-
-                  {certificate ? (
-                    <div className="mt-4 space-y-2">
-                      <p className="text-sm font-medium text-green-600">
-                        Course Completed
-                      </p>
-
-                      <p className="text-xs text-muted-foreground">
-                        Certificate issued:{" "}
-                        {new Date(certificate.issued_at).toLocaleDateString(
-                          "en-IN",
-                        )}
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleDownloadCertificate(certificate.id)
-                        }
-                        disabled={downloadingId !== ""}
-                        className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
-                      >
-                        {downloadingId === certificate.id
-                          ? "Downloading..."
-                          : "Download Certificate"}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-4 space-y-2">
-                      <Link
-                        to={`/courses/${course.course_id}/learn`}
-                        className="inline-flex rounded-lg bg-primary px-4 py-2 text-primary-foreground hover:opacity-90"
-                      >
-                        Continue Learning
-                      </Link>
-
-                      <p className="text-xs text-muted-foreground">
-                        Complete all course lectures to earn your certificate.
-                      </p>
-                    </div>
-                  )}
-
-                  <p className="mt-4 text-xs text-muted-foreground">
-                    Enrolled:{" "}
-                    {new Date(course.enrolled_at).toLocaleDateString("en-IN")}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
+                return (
+                  <MyCourseCard
+                    key={course.enrollment_id}
+                    course={course}
+                    certificate={certificate}
+                    downloading={downloadingId === certificate?.id}
+                    onDownloadCertificate={handleDownloadCertificate}
+                  />
+                );
+              })}
+            </div>
+          </section>
         )}
 
-        <Link to="/courses" className="mt-8 inline-block underline">
-          Browse more courses
-        </Link>
+        <div className="border-t border-border pt-6">
+          <Link
+            to="/courses"
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            Explore more courses →
+          </Link>
+        </div>
       </div>
     </main>
   );

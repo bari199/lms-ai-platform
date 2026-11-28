@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
+import AiTutorPanel from "@/components/ai/AiTutorPanel";
+import LectureSummary from "@/components/ai/LectureSummary";
+import AdaptivePracticeQuiz from "@/components/ai/AdaptivePracticeQuiz";
 import { Link, useParams } from "react-router";
 
 import api from "@/services/api";
@@ -1194,6 +1196,15 @@ export default function LectureLearningPage() {
                     )}
                   </ul>
                 </section>
+                <section className="mt-8">
+                  <AiTutorPanel courseId={course.id} />
+                </section>
+                {activeLecture && (
+                  <LectureSummary lectureId={activeLecture.id} />
+                )}
+                {course?.modules && (
+                  <AdaptivePracticeQuiz modules={course.modules} />
+                )}
               </>
             ) : (
               <p className="rounded-xl border p-8">

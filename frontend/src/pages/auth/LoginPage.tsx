@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { BookOpen, GraduationCap, Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import api from "@/services/api";
 import { useDispatch } from "react-redux";
@@ -62,13 +63,9 @@ export default function LoginPage() {
 
       const { user, accessToken } = result.data;
 
-      // Keep the access token in memory.
       setAccessToken(accessToken);
-
-      // Save the authenticated user in Redux.
       dispatch(setUser(user));
 
-      // Navigate to the dashboard.
       navigate("/dashboard", { replace: true });
     } catch (error: unknown) {
       setIsError(true);
@@ -103,90 +100,191 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground">
-      <section className="w-full max-w-md rounded-xl border bg-card p-6 shadow-sm">
-        <h1 className="text-2xl font-bold">Welcome back</h1>
+    <main className="min-h-screen bg-[#f8f7fc] text-slate-900">
+      <div className="mx-auto grid min-h-screen max-w-[1440px] lg:grid-cols-2">
+        {/* Left branding section */}
+        <section className="relative hidden overflow-hidden bg-[#21143d] px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-purple-500/20 blur-3xl" />
+          <div className="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl" />
 
-        <p className="mt-2 text-sm text-muted-foreground">
-          Sign in to continue learning.
-        </p>
+          <Link to="/" className="relative flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+            <div>
+              <span className="text-xl font-bold tracking-tight">LMS-AI</span>
+              <p className="text-xs text-purple-200">Learning Platform</p>
+            </div>
+          </Link>
 
-        {registrationState?.registrationSuccess && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-4 rounded-md border border-green-600/30 bg-green-600/10 p-3 text-sm text-green-700"
-          >
-            Account created successfully. Please sign in.
-          </p>
-        )}
+          <div className="relative max-w-lg">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-purple-100">
+              <Sparkles className="h-4 w-4" />
+              Your learning journey starts here
+            </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
-            </label>
+            <h1 className="text-5xl font-bold leading-tight tracking-tight xl:text-6xl">
+              Learn today.
+              <br />
+              Build your
+              <span className="text-purple-300"> tomorrow.</span>
+            </h1>
 
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-md border bg-background px-3 py-2 outline-none focus:ring-2 focus:ring-ring"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
-            </label>
-
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-md border bg-background px-3 py-2 outline-none focus:ring-2 focus:ring-ring"
-            />
-          </div>
-
-          {message && (
-            <p
-              role={isError ? "alert" : "status"}
-              aria-live="polite"
-              className={`text-sm ${
-                isError ? "text-destructive" : "text-green-600"
-              }`}
-            >
-              {message}
+            <p className="mt-6 max-w-md text-base leading-7 text-purple-100/75">
+              Discover new skills, learn from structured courses, and take the
+              next step toward your goals.
             </p>
-          )}
 
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "Signing in..." : "Sign in"}
-          </Button>
-        </form>
+            <div className="mt-12 rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-400/20">
+                  <BookOpen className="h-6 w-6 text-purple-200" />
+                </div>
+                <div>
+                  <p className="font-semibold">Keep learning, keep growing</p>
+                  <p className="mt-1 text-sm text-purple-100/70">
+                    Your next opportunity begins with knowledge.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <p className="mt-5 text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link to="/register" className="underline">
-            Sign up
-          </Link>
-        </p>
+          <p className="relative text-sm text-purple-200/60">
+            © {new Date().getFullYear()} LMS-AI. All rights reserved.
+          </p>
+        </section>
 
-        <p className="mt-3 text-sm text-muted-foreground">
-          Browse courses instead?{" "}
-          <Link to="/courses" className="underline">
-            View courses
-          </Link>
-        </p>
-      </section>
+        {/* Right login section */}
+        <section className="flex items-center justify-center px-5 py-12 sm:px-8">
+          <div className="w-full max-w-md">
+            <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                <GraduationCap className="h-6 w-6" />
+              </div>
+              <div>
+                <span className="text-lg font-bold">LMS-AI</span>
+                <p className="text-xs text-muted-foreground">
+                  Learning Platform
+                </p>
+              </div>
+            </Link>
+
+            <div className="mb-8">
+              <p className="mb-3 text-sm font-semibold text-primary">
+                WELCOME BACK
+              </p>
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                Sign in to your account
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                Enter your details to continue your learning journey.
+              </p>
+            </div>
+
+            {registrationState?.registrationSuccess && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-6 rounded-xl border border-green-600/20 bg-green-600/10 p-4 text-sm text-green-700"
+              >
+                Account created successfully. Please sign in.
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-sm font-semibold">
+                  Email address
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  className="h-12 w-full rounded-xl border border-input bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="password" className="text-sm font-semibold">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  className="h-12 w-full rounded-xl border border-input bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+                />
+              </div>
+
+              {message && (
+                <p
+                  role={isError ? "alert" : "status"}
+                  aria-live="polite"
+                  className={`rounded-lg p-3 text-sm ${
+                    isError
+                      ? "bg-destructive/10 text-destructive"
+                      : "bg-green-600/10 text-green-700"
+                  }`}
+                >
+                  {message}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                disabled={loading}
+                className="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/15"
+              >
+                {loading ? (
+                  "Signing in..."
+                ) : (
+                  <>
+                    Sign in to your account
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="my-7 border-t border-border" />
+
+            <p className="text-center text-sm text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Link
+                to="/register"
+                className="font-semibold text-primary hover:underline"
+              >
+                Create an account
+              </Link>
+            </p>
+
+            <p className="mt-5 text-center text-sm text-muted-foreground">
+              Want to explore first?{" "}
+              <Link
+                to="/courses"
+                className="font-semibold text-primary hover:underline"
+              >
+                Browse courses
+              </Link>
+            </p>
+
+            <p className="mt-10 text-center text-xs text-muted-foreground">
+              Secure sign in · LMS-AI Learning Platform
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

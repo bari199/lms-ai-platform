@@ -2,20 +2,13 @@ import type { Request, Response } from "express";
 import Stripe from "stripe";
 import { pool } from "../../config/db.js";
 
-const secretKey = process.env.STRIPE_SECRET_KEY;
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-const stripe = secretKey ? new Stripe(secretKey) : null;
-
 export async function handleStripeWebhook(
   req: Request,
   res: Response,
 ): Promise<void> {
-  // Temporary debugging: verify webhook request reaches this handler.
-  console.log("WEBHOOK HIT", {
-    signaturePresent: typeof req.headers["stripe-signature"] === "string",
-    bodyIsBuffer: Buffer.isBuffer(req.body),
-  });
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const stripe = secretKey ? new Stripe(secretKey) : null;
 
   if (!stripe || !webhookSecret) {
     console.error("Stripe webhook configuration is missing");

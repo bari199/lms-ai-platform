@@ -1,6 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import axios from "axios";
+import {
+  ArrowLeft,
+  ClipboardList,
+  Clock3,
+  FileText,
+  GraduationCap,
+  Loader2,
+  Plus,
+  Save,
+  Trash2,
+  Users,
+  XCircle,
+  CheckCircle2,
+  CalendarDays,
+  ClipboardCheck,
+} from "lucide-react";
+
 import api from "@/services/api";
 
 type Assignment = {
@@ -36,6 +53,17 @@ function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error) return error.message;
   return fallback;
 }
+
+const inputClass =
+  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
+
+const labelClass = "mb-2 block text-sm font-semibold";
+
+const primaryButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+
+const secondaryButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function AssignmentManagementPage() {
   const { id: courseId } = useParams<{ id: string }>();
@@ -285,52 +313,127 @@ export default function AssignmentManagementPage() {
   }
 
   if (!courseId) {
-    return <main className="p-6">Course ID is missing.</main>;
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center p-6">
+        <p className="text-muted-foreground">Course ID is missing.</p>
+      </main>
+    );
   }
 
+  const gradedCount = submissions.filter(
+    (submission) => submission.grade !== null,
+  ).length;
+
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
-      <div className="mx-auto max-w-4xl space-y-8">
+    <main className="min-h-screen bg-muted/30 px-4 py-8 text-foreground sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-8">
         <Link
           to="/instructor/courses"
-          className="text-sm text-muted-foreground underline"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
         >
+          <ArrowLeft className="h-4 w-4" />
           Back to My Courses
         </Link>
 
-        <header>
-          <h1 className="text-3xl font-bold">Assignment Management</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Create assignments, review submissions, and provide grades and
-            feedback.
-          </p>
+        <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <ClipboardList className="h-6 w-6" />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Assignment Management
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              Create assignments, review student submissions, and provide grades
+              and feedback.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
+            <ClipboardCheck className="h-4 w-4 text-primary" />
+            <span className="font-semibold">{assignments.length}</span>
+            <span className="text-muted-foreground">Assignments</span>
+          </div>
         </header>
 
         {error && (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-destructive p-3 text-sm"
+            className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
           >
-            {error}
-          </p>
+            <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>{error}</p>
+          </div>
         )}
 
         {message && (
-          <p role="status" className="rounded-lg border p-3 text-sm">
-            {message}
-          </p>
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-700 dark:text-green-400"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>{message}</p>
+          </div>
         )}
 
-        <section className="space-y-4 rounded-xl border bg-card p-6">
-          <h2 className="text-xl font-semibold">Create Assignment</h2>
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">Total Assignments</p>
+              <ClipboardList className="h-5 w-5 text-primary" />
+            </div>
+            <p className="mt-3 text-3xl font-bold tabular-nums">
+              {assignments.length}
+            </p>
+          </div>
 
-          <form onSubmit={handleCreateAssignment} className="space-y-4">
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                Selected Assignment Submissions
+              </p>
+              <Users className="h-5 w-5 text-primary" />
+            </div>
+            <p className="mt-3 text-3xl font-bold tabular-nums">
+              {selectedAssignmentId ? submissions.length : "—"}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                Graded Submissions
+              </p>
+              <GraduationCap className="h-5 w-5 text-primary" />
+            </div>
+            <p className="mt-3 text-3xl font-bold tabular-nums">
+              {selectedAssignmentId ? gradedCount : "—"}
+            </p>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <div className="border-b px-5 py-5 sm:px-7">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Plus className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">Create Assignment</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Set instructions, evaluation criteria, and deadline.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleCreateAssignment}
+            className="space-y-6 p-5 sm:p-7"
+          >
             <div>
-              <label
-                htmlFor="assignment-title"
-                className="mb-2 block font-medium"
-              >
-                Assignment title
+              <label htmlFor="assignment-title" className={labelClass}>
+                Assignment Title
               </label>
               <input
                 id="assignment-title"
@@ -338,16 +441,13 @@ export default function AssignmentManagementPage() {
                 onChange={(event) => setTitle(event.target.value)}
                 required
                 maxLength={200}
-                className="w-full rounded-lg border bg-background px-3 py-2"
-                placeholder="Build a REST API"
+                className={inputClass}
+                placeholder="e.g. Build a REST API"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="assignment-instructions"
-                className="mb-2 block font-medium"
-              >
+              <label htmlFor="assignment-instructions" className={labelClass}>
                 Instructions
               </label>
               <textarea
@@ -355,199 +455,298 @@ export default function AssignmentManagementPage() {
                 value={instructions}
                 onChange={(event) => setInstructions(event.target.value)}
                 rows={4}
-                className="w-full rounded-lg border bg-background px-3 py-2"
+                className={`${inputClass} resize-y`}
                 placeholder="Describe the assignment requirements..."
               />
             </div>
 
             <div>
-              <label
-                htmlFor="assignment-rubric"
-                className="mb-2 block font-medium"
-              >
-                Rubric (JSON)
+              <label htmlFor="assignment-rubric" className={labelClass}>
+                Evaluation Rubric (JSON)
               </label>
               <textarea
                 id="assignment-rubric"
                 value={rubricText}
                 onChange={(event) => setRubricText(event.target.value)}
-                rows={5}
+                rows={6}
                 required
-                className="w-full rounded-lg border bg-background px-3 py-2 font-mono text-sm"
+                spellCheck={false}
+                className={`${inputClass} resize-y font-mono text-sm`}
               />
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Example:{" "}
                 {'{ "criteria": [{ "name": "Correctness", "points": 100 }] }'}
               </p>
             </div>
 
-            <div>
-              <label
-                htmlFor="assignment-deadline"
-                className="mb-2 block font-medium"
-              >
-                Deadline (optional)
+            <div className="max-w-md">
+              <label htmlFor="assignment-deadline" className={labelClass}>
+                <span className="inline-flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-primary" />
+                  Deadline (Optional)
+                </span>
               </label>
               <input
                 id="assignment-deadline"
                 type="datetime-local"
                 value={dueDate}
                 onChange={(event) => setDueDate(event.target.value)}
-                className="w-full rounded-lg border bg-background px-3 py-2"
+                className={inputClass}
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-            >
-              {loading ? "Saving..." : "Create Assignment"}
-            </button>
+            <div className="flex justify-end border-t pt-5">
+              <button
+                type="submit"
+                disabled={loading}
+                className={primaryButtonClass}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                {loading ? "Creating..." : "Create Assignment"}
+              </button>
+            </div>
           </form>
         </section>
 
-        <section className="space-y-4 rounded-xl border bg-card p-6">
-          <h2 className="text-xl font-semibold">Your Assignments</h2>
-
-          {assignments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No assignments found. Create your first assignment above.
+        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <div className="border-b px-5 py-5 sm:px-7">
+            <h2 className="text-xl font-bold">Your Assignments</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Select an assignment to view its student submissions.
             </p>
-          ) : (
-            <div className="space-y-3">
-              {assignments.map((assignment) => (
-                <div
-                  key={assignment.id}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
-                    selectedAssignmentId === assignment.id
-                      ? "border-primary bg-primary/5"
-                      : ""
-                  }`}
-                >
-                <button
-                  type="button"
-                  onClick={() => setSelectedAssignmentId(assignment.id)}
-                  className="min-w-0 flex-1 text-left"
-                >
-                  <span className="block font-medium">{assignment.title}</span>
+          </div>
 
-                  <span className="mt-1 block text-sm text-muted-foreground">
-                    Deadline:{" "}
-                    {assignment.due_date
-                      ? new Date(assignment.due_date).toLocaleString()
-                      : "No deadline"}
-                  </span>
-                </button>
+          <div className="p-5 sm:p-7">
+            {assignments.length === 0 ? (
+              <div className="rounded-xl border border-dashed px-5 py-12 text-center">
+                <FileText className="mx-auto h-9 w-9 text-muted-foreground" />
+                <h3 className="mt-3 font-semibold">No assignments yet</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Create your first assignment using the form above.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {assignments.map((assignment) => (
+                  <div
+                    key={assignment.id}
+                    className={`flex flex-col justify-between gap-4 rounded-xl border p-4 transition sm:flex-row sm:items-center ${
+                      selectedAssignmentId === assignment.id
+                        ? "border-primary bg-primary/5"
+                        : "hover:border-primary/30"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAssignmentId(assignment.id)}
+                      className="flex min-w-0 flex-1 items-start gap-3 text-left"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <FileText className="h-5 w-5" />
+                      </div>
 
-                <button
-                  type="button"
-                  disabled={deletingAssignmentId === assignment.id || loading}
-                  onClick={() => void handleDeleteAssignment(assignment.id)}
-                  className="rounded-lg border border-destructive px-3 py-2 text-sm text-destructive disabled:opacity-50"
-                >
-                  {deletingAssignmentId === assignment.id
-                    ? "Deleting..."
-                    : "Delete"}
-                </button>
-                </div>
-              ))}
-            </div>
-          )}
+                      <div className="min-w-0">
+                        <span className="block break-words font-semibold">
+                          {assignment.title}
+                        </span>
+                        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Clock3 className="h-3.5 w-3.5" />
+                          {assignment.due_date
+                            ? new Date(assignment.due_date).toLocaleString()
+                            : "No deadline"}
+                        </span>
+                      </div>
+                    </button>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedAssignmentId === assignment.id && (
+                        <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                          Selected
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={
+                          deletingAssignmentId === assignment.id || loading
+                        }
+                        onClick={() =>
+                          void handleDeleteAssignment(assignment.id)
+                        }
+                        className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-3 py-2 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
+                      >
+                        {deletingAssignmentId === assignment.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                        {deletingAssignmentId === assignment.id
+                          ? "Deleting..."
+                          : "Delete"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
 
         {selectedAssignmentId && (
-          <section className="space-y-4 rounded-xl border bg-card p-6">
-            <h2 className="text-xl font-semibold">Student Submissions</h2>
-
-            {loadingSubmissions && <p>Loading submissions...</p>}
-
-            {!loadingSubmissions && submissions.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No submissions have been received for this assignment yet.
-              </p>
-            )}
-
-            {submissions.map((submission) => (
-              <article
-                key={submission.id}
-                className="space-y-4 rounded-lg border p-4"
-              >
-                <div className="text-sm">
-                  <p>
-                    <strong>Student ID:</strong> {submission.user_id}
-                  </p>
-                  <p className="mt-1">
-                    <strong>Submitted:</strong>{" "}
-                    {new Date(submission.submitted_at).toLocaleString()}
-                  </p>
-                  <p className="mt-2 break-all">
-                    <strong>Stored file key:</strong> {submission.file_url}
+          <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <div className="border-b px-5 py-5 sm:px-7">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-xl font-bold">Student Submissions</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Review uploaded work and save grades with feedback.
                   </p>
                 </div>
+                <span className="rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
+                  {loadingSubmissions
+                    ? "Loading..."
+                    : `${submissions.length} submissions`}
+                </span>
+              </div>
+            </div>
 
-                <form
-                  onSubmit={(event) =>
-                    void handleGradeSubmission(event, submission)
-                  }
-                  className="space-y-3"
+            <div className="space-y-5 p-5 sm:p-7">
+              {loadingSubmissions && (
+                <div className="flex items-center justify-center gap-3 py-10 text-sm text-muted-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  Loading submissions...
+                </div>
+              )}
+
+              {!loadingSubmissions && submissions.length === 0 && (
+                <div className="rounded-xl border border-dashed px-5 py-12 text-center">
+                  <Users className="mx-auto h-9 w-9 text-muted-foreground" />
+                  <h3 className="mt-3 font-semibold">No submissions yet</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Student submissions will appear here when received.
+                  </p>
+                </div>
+              )}
+
+              {submissions.map((submission) => (
+                <article
+                  key={submission.id}
+                  className="rounded-2xl border p-4 sm:p-6"
                 >
-                  <div>
-                    <label
-                      htmlFor={`grade-${submission.id}`}
-                      className="mb-1 block font-medium"
+                  <div className="flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-start">
+                    <div>
+                      <h3 className="font-bold">Student Submission</h3>
+                      <p className="mt-1 break-all text-xs text-muted-foreground">
+                        Student ID: {submission.user_id}
+                      </p>
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Clock3 className="h-3.5 w-3.5" />
+                        Submitted:{" "}
+                        {new Date(submission.submitted_at).toLocaleString()}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-xs font-semibold ${
+                        submission.grade !== null
+                          ? "bg-green-500/10 text-green-700 dark:text-green-400"
+                          : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                      }`}
                     >
-                      Grade (0–100)
-                    </label>
-                    <input
-                      id={`grade-${submission.id}`}
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.01"
-                      required
-                      value={grades[submission.id] ?? ""}
-                      onChange={(event) =>
-                        setGrades((current) => ({
-                          ...current,
-                          [submission.id]: event.target.value,
-                        }))
-                      }
-                      className="w-full rounded-lg border bg-background px-3 py-2"
-                    />
+                      {submission.grade !== null ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <Clock3 className="h-3.5 w-3.5" />
+                      )}
+                      {submission.grade !== null ? "Graded" : "Pending Grade"}
+                    </span>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor={`feedback-${submission.id}`}
-                      className="mb-1 block font-medium"
-                    >
-                      Feedback
-                    </label>
-                    <textarea
-                      id={`feedback-${submission.id}`}
-                      rows={3}
-                      value={feedbacks[submission.id] ?? ""}
-                      onChange={(event) =>
-                        setFeedbacks((current) => ({
-                          ...current,
-                          [submission.id]: event.target.value,
-                        }))
-                      }
-                      className="w-full rounded-lg border bg-background px-3 py-2"
-                    />
+                  <div className="my-4 rounded-xl bg-muted/40 p-4">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Stored File Key
+                    </p>
+                    <p className="break-all text-sm">{submission.file_url}</p>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
+                  <form
+                    onSubmit={(event) =>
+                      void handleGradeSubmission(event, submission)
+                    }
+                    className="space-y-4"
                   >
-                    {loading ? "Saving..." : "Save Grade & Feedback"}
-                  </button>
-                </form>
-              </article>
-            ))}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor={`grade-${submission.id}`}
+                          className={labelClass}
+                        >
+                          Grade (0–100)
+                        </label>
+                        <input
+                          id={`grade-${submission.id}`}
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                          required
+                          value={grades[submission.id] ?? ""}
+                          onChange={(event) =>
+                            setGrades((current) => ({
+                              ...current,
+                              [submission.id]: event.target.value,
+                            }))
+                          }
+                          className={inputClass}
+                          placeholder="Enter grade"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`feedback-${submission.id}`}
+                        className={labelClass}
+                      >
+                        Feedback
+                      </label>
+                      <textarea
+                        id={`feedback-${submission.id}`}
+                        rows={3}
+                        value={feedbacks[submission.id] ?? ""}
+                        onChange={(event) =>
+                          setFeedbacks((current) => ({
+                            ...current,
+                            [submission.id]: event.target.value,
+                          }))
+                        }
+                        className={`${inputClass} resize-y`}
+                        placeholder="Write feedback for the student..."
+                      />
+                    </div>
+
+                    <div className="flex justify-end border-t pt-4">
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className={primaryButtonClass}
+                      >
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4" />
+                        )}
+                        {loading ? "Saving..." : "Save Grade & Feedback"}
+                      </button>
+                    </div>
+                  </form>
+                </article>
+              ))}
+            </div>
           </section>
         )}
       </div>
