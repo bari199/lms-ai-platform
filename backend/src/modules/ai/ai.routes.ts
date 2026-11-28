@@ -11,6 +11,7 @@ import {
   generateStudyPlanController,
   getStudentMasteryController,
   generateAdaptivePracticeQuizController,
+  generateModuleFlashcardsController,
 } from "./ai.controller.js";
 
 const router = Router();
@@ -21,6 +22,7 @@ router.post(
   requireRole("instructor"),
   indexCourseTranscriptsController,
 );
+
 router.post(
   "/chat/sessions",
   authenticateToken,
@@ -60,6 +62,13 @@ router.post(
   authenticateToken,
   requireRole("student"),
   generateAdaptivePracticeQuizController,
+);
+
+router.post(
+  "/modules/:moduleId/flashcards",
+  authenticateToken,
+  requireRole("student"),
+  generateModuleFlashcardsController,
 );
 
 router.post(

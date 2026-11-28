@@ -905,7 +905,6 @@ export async function generatePersonalizedStudyPlan(
   return data;
 }
 
-
 export type StudentMasteryResponse = {
   student_id: string;
   overall_mastery_score: number;
@@ -1020,8 +1019,6 @@ export async function getStudentMasteryScores(
       .map((module) => module.module_title),
   };
 }
-
-
 
 export async function generateAdaptivePracticeQuiz(
   studentId: string,
@@ -1236,4 +1233,91 @@ export async function generateAdaptivePracticeQuiz(
   } finally {
     client.release();
   }
+}
+
+export type GeneratedFlashcardsResponse = {
+  module_id: string;
+  module_title: string;
+  course_id: string;
+  flashcards: Array<{
+    question: string;
+    answer: string;
+  }>;
+};
+
+export async function generateModuleFlashcards(
+  studentId: string,
+  moduleId: string,
+  cardCount = 5,
+): Promise<GeneratedFlashcardsResponse> {
+  if (!Number.isInteger(cardCount) || cardCount < 5 || cardCount > 10) {
+    throw new Error("INVALID_FLASHCARD_COUNT");
+  }
+
+  const { baseUrl, internalToken } = getAiServiceConfig();
+
+  let response: Response;
+
+  try {
+    response = await fetch(
+      new URL(
+        `/internal/modules/${encodeURIComponent(moduleId)}/flashcards`,
+        baseUrl,
+      ),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Internal-Token": internalToken,
+        },
+        body: JSON.stringify({
+          student_id: studentId,
+          card_count: cardCount,
+        }),
+        signal: AbortSignal.timeout(120_000),
+      },
+    );
+  } catch {
+    throw new Error("FLASHCARD_SERVICE_UNAVAILABLE");
+  }
+
+  if (response.status === 404) {
+    const errorBody = await response.json().catch(() => ({}));
+    const detail = errorBody?.detail;
+
+    if (detail === "MODULE_TRANSCRIPTS_NOT_FOUND") {
+      throw new Error("MODULE_TRANSCRIPTS_NOT_FOUND");
+    }
+
+    throw new Error("MODULE_NOT_FOUND_OR_ACCESS_DENIED");
+  }
+
+  if (response.status === 401 || response.status === 503) {
+    throw new Error("AI_CONFIGURATION_MISSING");
+  }
+
+  if (!response.ok) {
+    throw new Error("FLASHCARD_SERVICE_FAILED");
+  }
+
+  const data = (await response.json()) as GeneratedFlashcardsResponse;
+
+  if (
+    data.module_id !== moduleId ||
+    typeof data.module_title !== "string" ||
+    typeof data.course_id !== "string" ||
+    !Array.isArray(data.flashcards) ||
+    data.flashcards.length !== cardCount ||
+    data.flashcards.some(
+      (card) =>
+        typeof card?.question !== "string" ||
+        !card.question.trim() ||
+        typeof card?.answer !== "string" ||
+        !card.answer.trim(),
+    )
+  ) {
+    throw new Error("FLASHCARD_INVALID_RESPONSE");
+  }
+
+  return data;
 }

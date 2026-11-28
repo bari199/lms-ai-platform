@@ -80,4 +80,12 @@ export const aiService = {
 
     return response.data;
   },
+
+  async generateFlashcards(moduleId: string, cardCount = 5) {
+    const response = await api.post(`/ai/modules/${moduleId}/flashcards`, {
+      card_count: cardCount,
+    });
+
+    return response.data;
+  },
 };

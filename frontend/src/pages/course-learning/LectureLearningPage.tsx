@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AiTutorPanel from "@/components/ai/AiTutorPanel";
 import LectureSummary from "@/components/ai/LectureSummary";
 import AdaptivePracticeQuiz from "@/components/ai/AdaptivePracticeQuiz";
+import ModuleFlashcards from "@/components/ai/ModuleFlashcards";
 import { Link, useParams } from "react-router";
 
 import api from "@/services/api";
@@ -1204,6 +1205,9 @@ export default function LectureLearningPage() {
                 )}
                 {course?.modules && (
                   <AdaptivePracticeQuiz modules={course.modules} />
+                )}
+                {course?.modules && (
+                  <ModuleFlashcards modules={course.modules} />
                 )}
               </>
             ) : (

@@ -10,6 +10,7 @@ import {
   generatePersonalizedStudyPlan,
   getStudentMasteryScores,
   generateAdaptivePracticeQuiz,
+  generateModuleFlashcards,
 } from "./ai.service.js";
 
 const getErrorResponse = (error: unknown) => {
@@ -55,16 +56,17 @@ const getErrorResponse = (error: unknown) => {
     };
   }
 
-  if (code === "INVALID_QUESTION_COUNT") {
+  if (code === "INVALID_FLASHCARD_COUNT") {
     return {
       status: 400,
-      message: "Question count must be between 5 and 10",
+      message: "Card count must be between 5 and 10",
     };
   }
 
   if (
     code === "MODULE_NOT_FOUND_OR_ACCESS_DENIED" ||
-    code === "MODULE_TRANSCRIPT_NOT_FOUND"
+    code === "MODULE_TRANSCRIPT_NOT_FOUND" ||
+    code === "MODULE_TRANSCRIPTS_NOT_FOUND"
   ) {
     return {
       status: 404,
@@ -83,6 +85,12 @@ const getErrorResponse = (error: unknown) => {
     return {
       status: 502,
       message: "Practice quiz generation failed",
+    };
+  }
+  if (code.startsWith("FLASHCARD_")) {
+    return {
+      status: 502,
+      message: "Flashcard generation failed",
     };
   }
 
@@ -504,6 +512,63 @@ export const generateAdaptivePracticeQuizController = async (
 
     if (response.status >= 500) {
       console.error("Adaptive practice quiz generation failed:", error);
+    }
+
+    return res.status(response.status).json({
+      success: false,
+      message: response.message,
+    });
+  }
+};
+
+export const generateModuleFlashcardsController = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  const moduleId = Array.isArray(req.params.moduleId)
+    ? req.params.moduleId[0]
+    : req.params.moduleId;
+
+  const cardCount = Number(req.body?.card_count ?? 5);
+
+  if (!moduleId) {
+    return res.status(400).json({
+      success: false,
+      message: "Module ID is required",
+    });
+  }
+
+  if (!Number.isInteger(cardCount) || cardCount < 5 || cardCount > 10) {
+    return res.status(400).json({
+      success: false,
+      message: "Card count must be between 5 and 10",
+    });
+  }
+
+  try {
+    const result = await generateModuleFlashcards(
+      req.user.id,
+      moduleId,
+      cardCount,
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Flashcards generated successfully",
+      data: result,
+    });
+  } catch (error) {
+    const response = getErrorResponse(error);
+
+    if (response.status >= 500) {
+      console.error("Flashcard generation failed:", error);
     }
 
     return res.status(response.status).json({
