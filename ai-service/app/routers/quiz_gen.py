@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.core.cloudflare import cloudflare_ai
+from app.core.openai import openai_ai
 from app.core.security import verify_internal_token
 
 
@@ -125,7 +125,7 @@ def parse_quiz_response(response: str) -> dict:
 
     if not isinstance(response, str) or not response.strip():
         raise ValueError(
-            "Cloudflare returned an empty response"
+            "OpenAI returned an empty response"
         )
 
     cleaned = response.strip()
@@ -153,7 +153,7 @@ def parse_quiz_response(response: str) -> dict:
         print("=======================================\n")
 
         raise ValueError(
-            f"Cloudflare returned invalid JSON: {error}"
+            f"OpenAI returned invalid JSON: {error}"
         ) from error
 
     if not isinstance(data, dict):
@@ -293,8 +293,8 @@ async def generate_lecture_quiz(
 
     try:
 
-        # 4. Request schema-constrained JSON from Cloudflare.
-        response = await cloudflare_ai.generate_response(
+        # 4. Request schema-constrained JSON from OpenAI.
+        response = await openai_ai.generate_response(
             messages=messages,
             max_tokens=2500,
             response_format=build_quiz_json_schema(
@@ -303,11 +303,11 @@ async def generate_lecture_quiz(
         )
 
         # 5. Diagnostic logging.
-        print("\n========== CLOUDFLARE QUIZ RESPONSE ==========")
+        print("\n========== OPENAI QUIZ RESPONSE ==========")
         print("Response type:", type(response))
         print("Response length:", len(response))
         print("Response:", repr(response))
-        print("==============================================\n")
+        print("==========================================\n")
 
         # 6. Parse JSON.
         quiz_data = parse_quiz_response(response)
@@ -478,7 +478,7 @@ async def generate_practice_quiz(
     ]
 
     try:
-        response = await cloudflare_ai.generate_response(
+        response = await openai_ai.generate_response(
             messages=messages,
             max_tokens=2500,
             response_format=build_quiz_json_schema(
@@ -516,3 +516,4 @@ async def generate_practice_quiz(
             status_code=502,
             detail="PRACTICE_QUIZ_GENERATION_FAILED",
         ) from error
+

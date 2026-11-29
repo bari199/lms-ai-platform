@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from app.core.cloudflare import cloudflare_ai
+from app.core.openai import openai_ai
 from app.core.security import verify_internal_token
 
 
@@ -47,7 +47,7 @@ async def summarize_lecture(
             detail="LECTURE_TRANSCRIPT_NOT_FOUND",
         )
 
-    # 2. Generate lecture summary using Cloudflare AI
+    # 2. Generate lecture summary using OpenAI
     messages = [
         {
             "role": "system",
@@ -72,7 +72,7 @@ async def summarize_lecture(
     ]
 
     try:
-        summary = await cloudflare_ai.generate_response(messages)
+        summary = await openai_ai.generate_response(messages)
 
         if not summary or not summary.strip():
             raise ValueError("Empty summary response")
@@ -91,3 +91,4 @@ async def summarize_lecture(
             status_code=502,
             detail="LECTURE_SUMMARIZATION_FAILED",
         ) from error
+

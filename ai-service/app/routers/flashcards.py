@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.core.cloudflare import cloudflare_ai
+from app.core.openai import openai_ai
 from app.core.security import verify_internal_token
 
 
@@ -61,7 +61,7 @@ def build_flashcard_json_schema(card_count: int) -> dict[str, Any]:
 
 def parse_flashcard_response(response: str) -> dict[str, Any]:
     if not isinstance(response, str) or not response.strip():
-        raise ValueError("Cloudflare returned an empty response")
+        raise ValueError("OpenAI returned an empty response")
 
     cleaned = response.strip()
 
@@ -80,7 +80,7 @@ def parse_flashcard_response(response: str) -> dict[str, Any]:
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError as error:
-        raise ValueError("Cloudflare returned invalid JSON") from error
+        raise ValueError("OpenAI returned invalid JSON") from error
 
     if not isinstance(data, dict):
         raise ValueError("Flashcard response must be a JSON object")
@@ -197,8 +197,8 @@ async def generate_module_flashcards(
     ]
 
     try:
-        # 6. Generate structured JSON using Cloudflare AI.
-        response = await cloudflare_ai.generate_response(
+        # 6. Generate structured JSON using OpenAI AI.
+        response = await openai_ai.generate_response(
             messages=messages,
             max_tokens=2000,
             response_format=build_flashcard_json_schema(
@@ -241,3 +241,4 @@ async def generate_module_flashcards(
             status_code=502,
             detail="FLASHCARD_GENERATION_FAILED",
         ) from error
+

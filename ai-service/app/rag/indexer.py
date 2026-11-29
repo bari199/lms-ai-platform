@@ -68,6 +68,11 @@ async def index_course_transcripts(
 
         texts = [item["chunk_text"] for item in indexed_chunks]
         embeddings = await generate_embeddings(texts)
+        
+        if len(embeddings) != len(indexed_chunks):
+                raise RuntimeError(
+        "Embedding count does not match indexed chunk count."
+    )
 
         async with connection.transaction():
             await connection.execute(

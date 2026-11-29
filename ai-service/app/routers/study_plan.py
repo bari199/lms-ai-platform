@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.core.cloudflare import cloudflare_ai
+from app.core.openai import openai_ai
 from app.core.security import verify_internal_token
 
 
@@ -112,7 +112,7 @@ def build_study_plan_schema() -> dict:
 
 def parse_study_plan_response(response: str) -> dict:
     if not isinstance(response, str) or not response.strip():
-        raise ValueError("Cloudflare returned an empty response")
+        raise ValueError("OpenAI returned an empty response")
 
     cleaned = response.strip()
 
@@ -221,7 +221,7 @@ async def generate_study_plan(
 
     try:
         # 4. Generate structured study plan
-        response = await cloudflare_ai.generate_response(
+        response = await openai_ai.generate_response(
             messages=messages,
             max_tokens=2500,
             response_format=build_study_plan_schema(),
@@ -259,3 +259,4 @@ async def generate_study_plan(
             status_code=502,
             detail="STUDY_PLAN_GENERATION_FAILED",
         ) from error
+

@@ -6,7 +6,7 @@ from app.rag.indexer import index_course_transcripts
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.core.cloudflare import cloudflare_ai
+from app.core.openai import openai_ai
 from app.core.security import verify_internal_token
 from app.rag.retriever import retrieve_relevant_chunks
 
@@ -92,7 +92,7 @@ async def answer_chat(request: Request, payload: ChatAnswerRequest):
             ),
         })
 
-        answer = await cloudflare_ai.generate_response(messages)
+        answer = await openai_ai.generate_response(messages)
 
         return {
             "answer": answer,

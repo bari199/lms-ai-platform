@@ -1,3 +1,4 @@
+
 from app.routers.quiz_gen import parse_quiz_response
 
 sample = """
@@ -13,9 +14,7 @@ sample = """
         {"option_text": "C", "is_correct": false},
         {"option_text": "D", "is_correct": false}
       ]
-    }
-  ]},
-  "questions": [
+    },
     {
       "question_text": "Q2",
       "question_type": "mcq",
@@ -32,8 +31,12 @@ sample = """
 
 try:
     result = parse_quiz_response(sample)
-    print("Parser result:", len(result["questions"]))
+
+    question_count = len(result["questions"])
+
+    print("Parser result:", question_count)
     print("Parser test: PASS")
+
 except Exception as error:
     print("Parser test: FAILED")
     print(type(error).__name__, str(error))
