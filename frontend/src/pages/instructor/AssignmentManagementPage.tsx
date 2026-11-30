@@ -62,9 +62,6 @@ const labelClass = "mb-2 block text-sm font-semibold";
 const primaryButtonClass =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 
-const secondaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
-
 export default function AssignmentManagementPage() {
   const { id: courseId } = useParams<{ id: string }>();
 
