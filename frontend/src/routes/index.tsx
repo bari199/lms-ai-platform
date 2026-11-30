@@ -16,6 +16,7 @@ import AssignmentManagementPage from "../pages/instructor/AssignmentManagementPa
 import InstructorQuizManagementPage from "../pages/instructor/InstructorQuizManagementPage";
 import QuizAttemptPage from "../pages/quizzes/QuizAttemptPage";
 import QuizResultPage from "../pages/quizzes/QuizResultPage";
+import PaymentSuccessPage from "../pages/payments/PaymentSuccessPage";
 
 export const router = createBrowserRouter([
   {
@@ -68,6 +69,10 @@ export const router = createBrowserRouter([
       {
         path: "/admin/courses",
         element: <AdminCoursesPage />,
+      },
+      {
+        path: "/payment/success",
+        element: <PaymentSuccessPage />,
       },
     ],
   },

@@ -35,6 +35,7 @@ import { pool } from "../../config/db.js";
 import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
 import { getCourseRecommendations } from "./recommendations.service.js";
 import { uploadCourseThumbnail } from "./courses.storage.js";
+import { transcriptionQueue } from "../../jobs/transcription.queue.js";
 
 export const listCourses = async (req: Request, res: Response) => {
   try {
@@ -434,6 +435,25 @@ export const uploadLectureVideoController = async (
                  duration_seconds, order_index, resource_urls`,
       [videoKey, lecture.id, moduleId],
     );
+
+    console.log("[TRANSCRIPTION] Enqueue started:", lecture.id);
+
+    const transcriptionJob = await transcriptionQueue.add(
+      "transcribe-lecture",
+      {
+        lectureId: lecture.id,
+        videoKey,
+      },
+      {
+        jobId: lecture.id,
+      },
+    );
+
+    console.log("[TRANSCRIPTION] Job enqueued:", {
+      jobId: transcriptionJob.id,
+      lectureId: lecture.id,
+      videoKey,
+    });
 
     return res.status(201).json({
       success: true,

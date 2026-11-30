@@ -25,6 +25,8 @@ import announcementsRoutes from "./modules/announcements/announcements.routes.js
 import { recommendationWorker } from "./jobs/recommendation.worker.js";
 import { notificationWorker } from "./jobs/notification.worker.js";
 import { notificationQueue } from "./jobs/notification.queue.js";
+import { transcriptionWorker } from "./jobs/transcription.worker.js";
+import { transcriptionQueue } from "./jobs/transcription.queue.js";
 
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -88,10 +90,16 @@ const startServer = async (): Promise<void> => {
     await checkDatabaseConnection();
     await checkRedisConnection();
 
+    // Wait for existing workers and queues
     await notificationWorker.waitUntilReady();
     await notificationQueue.waitUntilReady();
 
+    // Wait for transcription worker and queue
+    await transcriptionWorker.waitUntilReady();
+    await transcriptionQueue.waitUntilReady();
+
     console.log("Notification worker ready");
+    console.log("Transcription worker ready");
 
     const httpServer = createServer(app);
 
@@ -132,6 +140,10 @@ const startServer = async (): Promise<void> => {
         // Close notification worker and queue
         await notificationWorker.close();
         await notificationQueue.close();
+
+        // Close transcription worker and queue
+        await transcriptionWorker.close();
+        await transcriptionQueue.close();
 
         // Close recommendation worker
         await recommendationWorker.close();
@@ -178,6 +190,18 @@ const startServer = async (): Promise<void> => {
       await notificationQueue.close();
     } catch (queueError) {
       console.error("Notification queue cleanup failed:", queueError);
+    }
+
+    try {
+      await transcriptionWorker.close();
+    } catch (workerError) {
+      console.error("Transcription worker cleanup failed:", workerError);
+    }
+
+    try {
+      await transcriptionQueue.close();
+    } catch (queueError) {
+      console.error("Transcription queue cleanup failed:", queueError);
     }
 
     try {

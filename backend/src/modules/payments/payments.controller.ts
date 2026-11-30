@@ -1,6 +1,9 @@
 import type { Response } from "express";
 import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
-import { createCheckoutSession } from "./payments.service.js";
+import {
+  createCheckoutSession,
+  getCheckoutSessionStatus,
+} from "./payments.service.js";
 
 export async function createCheckoutSessionController(
   req: AuthenticatedRequest,
@@ -68,6 +71,54 @@ export async function createCheckoutSessionController(
     res.status(500).json({
       success: false,
       message: "Failed to create checkout session",
+    });
+  }
+}
+
+export async function getCheckoutSessionStatusController(
+  req: AuthenticatedRequest,
+  res: Response,
+): Promise<void> {
+  try {
+    const userId = req.user?.id;
+    const sessionId = req.params.sessionId;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+      return;
+    }
+
+    if (!sessionId || typeof sessionId !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "A valid session ID is required",
+      });
+      return;
+    }
+
+    const payment = await getCheckoutSessionStatus(userId, sessionId);
+
+    if (!payment) {
+      res.status(404).json({
+        success: false,
+        message: "Payment session not found",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: payment,
+    });
+  } catch (error) {
+    console.error("Payment status error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to verify payment status",
     });
   }
 }

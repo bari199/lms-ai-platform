@@ -1,5 +1,6 @@
 ﻿
 from contextlib import asynccontextmanager
+from app.routers.transcribe import router as transcribe_router
 
 from fastapi import FastAPI
 
@@ -50,7 +51,7 @@ app.include_router(summarize_router)
 app.include_router(quiz_gen_router)
 app.include_router(flashcards_router)
 app.include_router(study_plan_router)
-
+app.include_router(transcribe_router)
 
 
 @app.get("/health")

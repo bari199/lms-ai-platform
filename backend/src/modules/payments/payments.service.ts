@@ -109,3 +109,40 @@ export async function createCheckoutSession({
     throw error;
   }
 }
+
+export async function getCheckoutSessionStatus(
+  userId: string,
+  sessionId: string,
+) {
+  const result = await pool.query(
+    `SELECT
+       p.id AS payment_id,
+       p.status AS payment_status,
+       p.course_id,
+       c.title AS course_title,
+       e.id AS enrollment_id
+     FROM payments p
+     JOIN courses c ON c.id = p.course_id
+     LEFT JOIN enrollments e
+       ON e.student_id = p.user_id
+       AND e.course_id = p.course_id
+     WHERE p.user_id = $1
+       AND p.stripe_checkout_session_id = $2
+     LIMIT 1`,
+    [userId, sessionId],
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  const payment = result.rows[0];
+
+  return {
+    paymentId: payment.payment_id,
+    paymentStatus: payment.payment_status,
+    courseId: payment.course_id,
+    courseTitle: payment.course_title,
+    enrolled: Boolean(payment.enrollment_id),
+  };
+}

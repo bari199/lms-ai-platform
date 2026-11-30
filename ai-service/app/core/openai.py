@@ -1,3 +1,4 @@
+
 import os
 
 from openai import AsyncOpenAI
@@ -17,11 +18,13 @@ class OpenAIService:
 
         self.client = AsyncOpenAI(api_key=api_key)
 
+        # Chat model
         self.chat_model = os.getenv(
             "OPENAI_CHAT_MODEL",
             "gpt-4o-mini"
         )
 
+        # Embedding model
         self.embedding_model = os.getenv(
             "OPENAI_EMBEDDING_MODEL",
             "text-embedding-3-small"
@@ -29,6 +32,12 @@ class OpenAIService:
 
         self.embedding_dimensions = int(
             os.getenv("OPENAI_EMBEDDING_DIMENSIONS", "768")
+        )
+
+        # Audio transcription model
+        self.transcription_model = os.getenv(
+            "OPENAI_TRANSCRIPTION_MODEL",
+            "gpt-4o-mini-transcribe"
         )
 
     async def generate_embeddings(
@@ -47,7 +56,6 @@ class OpenAIService:
             for item in response.data
         ]
 
-    
     async def generate_response(
         self,
         messages: list[dict[str, str]],
@@ -65,7 +73,6 @@ class OpenAIService:
             if response_format.get("type") == "json_schema":
                 schema = response_format.get("json_schema", {})
 
-                # Support existing Existing schema format.
                 if "properties" in schema:
                     json_schema = {
                         "name": "generated_output",
@@ -95,7 +102,30 @@ class OpenAIService:
 
         return message.content or ""
 
+    async def transcribe_audio(
+        self,
+        audio_path: str
+    ) -> str:
+
+        with open(audio_path, "rb") as audio_file:
+            response = await self.client.audio.transcriptions.create(
+                model=self.transcription_model,
+                file=audio_file,
+                response_format="text",
+            )
+
+        transcript = (
+            response
+            if isinstance(response, str)
+            else response.text
+        )
+
+        if not transcript or not transcript.strip():
+            raise ValueError(
+                "OpenAI returned an empty transcription"
+            )
+
+        return transcript.strip()
 
 
 openai_ai = OpenAIService()
-

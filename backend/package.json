@@ -9,6 +9,7 @@
     "db:baseline": "tsx src/db/migrate.ts baseline",
     "db:migrate": "tsx src/db/migrate.ts up",
     "typecheck": "tsc --noEmit",
+    "stripe:listen": "stripe listen --events checkout.session.completed --forward-to http://localhost:5000/api/v1/payments/webhook",
     "build": "tsc"
   },
   "keywords": [],
