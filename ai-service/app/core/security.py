@@ -7,7 +7,7 @@ from fastapi import Header, HTTPException
 
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
-load_dotenv(ENV_FILE, override=True)
+load_dotenv(ENV_FILE, override=False)
 
 
 async def verify_internal_token(

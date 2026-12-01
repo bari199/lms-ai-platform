@@ -163,16 +163,48 @@ export const createCourseController = async (
   }
 };
 
-export const getCourseDetails = async (req: Request, res: Response) => {
+export const getCourseDetails = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
   try {
     const courseId = Array.isArray(req.params.id)
       ? req.params.id[0]
       : req.params.id;
 
-    if (!courseId) {
-      return res.status(400).json({
+    const userId = req.user?.id;
+
+    if (!courseId || !userId) {
+      return res.status(401).json({
         success: false,
-        message: "Course ID is required",
+        message: "Authentication required",
+      });
+    }
+
+    const accessResult = await pool.query(
+      `
+        SELECT c.id
+        FROM courses c
+        WHERE c.id = $1
+          AND c.status = 'approved'
+          AND (
+            c.instructor_id = $2
+            OR EXISTS (
+              SELECT 1
+              FROM enrollments e
+              WHERE e.course_id = c.id
+                AND e.student_id = $2
+            )
+          )
+        LIMIT 1
+      `,
+      [courseId, userId],
+    );
+
+    if (accessResult.rowCount !== 1) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not enrolled in or authorized to access this course",
       });
     }
 

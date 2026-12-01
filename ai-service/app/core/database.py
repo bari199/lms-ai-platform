@@ -9,6 +9,15 @@ load_dotenv(ROOT_ENV)
 
 
 async def create_db_pool():
+    database_url = os.getenv("DATABASE_URL")
+
+    if database_url:
+        return await asyncpg.create_pool(
+            dsn=database_url,
+            min_size=1,
+            max_size=5,
+        )
+
     return await asyncpg.create_pool(
         host=os.getenv("POSTGRES_HOST", "localhost"),
         port=int(os.getenv("POSTGRES_PORT", "5433")),

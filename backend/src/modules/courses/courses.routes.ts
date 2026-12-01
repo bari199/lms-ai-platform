@@ -113,7 +113,7 @@ router.post(
 );
 
 // Course details — keep after static GET routes
-router.get("/:id", getCourseDetails);
+router.get("/:id", authenticateToken, getCourseDetails);
 
 // Course update
 router.put(

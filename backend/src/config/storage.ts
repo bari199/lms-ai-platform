@@ -1,7 +1,12 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import dotenv from "dotenv";
 
-dotenv.config();
+import path from "node:path";
+
+dotenv.config({
+  path: path.resolve(process.cwd(), "../.env"),
+  override: false,
+});
 
 const endpoint = process.env.B2_ENDPOINT;
 const region = process.env.B2_REGION;
