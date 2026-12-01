@@ -12,7 +12,6 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
-  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,

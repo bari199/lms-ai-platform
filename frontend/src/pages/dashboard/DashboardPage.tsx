@@ -11,7 +11,6 @@ import {
 import CourseRecommendations from "@/pages/dashboard/CourseRecommendations";
 import StudentAiInsights from "@/components/ai/StudentAiInsights";
 import InstructorCoursesPanel from "@/components/dashboard/InstructorCoursesPanel";
-import NotificationBell from "@/components/common/NotificationBell";
 
 import api from "@/services/api";
 import { getAccessToken } from "@/services/tokenStorage";
