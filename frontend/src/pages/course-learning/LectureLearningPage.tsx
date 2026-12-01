@@ -1,4 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  RotateCw,
+  Volume2,
+  Volume1,
+  VolumeX,
+  Lock,
+  Unlock,
+  Maximize,
+} from "lucide-react";
 import AiTutorPanel from "@/components/ai/AiTutorPanel";
 import LectureSummary from "@/components/ai/LectureSummary";
 import AdaptivePracticeQuiz from "@/components/ai/AdaptivePracticeQuiz";
@@ -161,14 +173,33 @@ function getResponseData<T>(response: { data?: ApiResponse<T> | T }): T | null {
   return body as T;
 }
 
+type LearningTab = "overview" | "qa" | "notes" | "announcements" | "tools";
+
+type SidebarTab = "content" | "assistant";
+
 export default function LectureLearningPage() {
   const { id: courseId } = useParams();
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
 
   const lastSavedSecondRef = useRef(-1);
+  const [playerTime, setPlayerTime] = useState(0);
+  const [playerDuration, setPlayerDuration] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [controlsLocked, setControlsLocked] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const controlsHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   const [course, setCourse] = useState<Course | null>(null);
+  const [activeLearningTab, setActiveLearningTab] =
+    useState<LearningTab>("overview");
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>("content");
 
   const [activeLecture, setActiveLecture] = useState<Lecture | null>(null);
 
@@ -896,9 +927,139 @@ export default function LectureLearningPage() {
     const video = videoRef.current;
 
     if (video) {
-      video.currentTime = seconds;
+      const nextTime = Math.min(
+        Math.max(0, seconds),
+        Number.isFinite(video.duration) ? video.duration : seconds,
+      );
+      video.currentTime = nextTime;
+      setPlayerTime(nextTime);
     }
   }
+
+  function clearControlsHideTimer() {
+    if (controlsHideTimerRef.current) {
+      clearTimeout(controlsHideTimerRef.current);
+      controlsHideTimerRef.current = null;
+    }
+  }
+
+  function revealPlayerControls() {
+    setControlsVisible(true);
+    clearControlsHideTimer();
+
+    if (videoRef.current && !videoRef.current.paused && !controlsLocked) {
+      controlsHideTimerRef.current = setTimeout(() => {
+        setControlsVisible(false);
+        controlsHideTimerRef.current = null;
+      }, 2500);
+    }
+  }
+
+  function handlePlayerMouseLeave() {
+    clearControlsHideTimer();
+    if (videoRef.current && !videoRef.current.paused && !controlsLocked) {
+      setControlsVisible(false);
+    }
+  }
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.paused) {
+      void video.play().catch((playError) => {
+        console.error("Video playback could not start:", playError);
+      });
+    } else {
+      video.pause();
+    }
+  }
+
+  function changePlaybackRate(rate: number) {
+    const video = videoRef.current;
+    if (!video) return;
+    video.playbackRate = rate;
+    setPlaybackRate(rate);
+  }
+
+  function changeVolume(nextVolume: number) {
+    const video = videoRef.current;
+    const safeVolume = Math.min(1, Math.max(0, nextVolume));
+    setVolume(safeVolume);
+    if (video) {
+      video.volume = safeVolume;
+      video.muted = safeVolume === 0;
+      setIsMuted(video.muted);
+    }
+  }
+
+  function toggleMute() {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setIsMuted(video.muted);
+    if (!video.muted && video.volume === 0) {
+      video.volume = 0.5;
+      setVolume(0.5);
+    }
+  }
+
+  async function toggleFullscreen() {
+    const player = playerContainerRef.current;
+    if (!player) return;
+
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await player.requestFullscreen();
+      }
+    } catch (fullscreenError) {
+      console.error("Fullscreen is not available:", fullscreenError);
+    }
+  }
+
+  useEffect(() => {
+    return () => clearControlsHideTimer();
+  }, []);
+
+  useEffect(() => {
+    function handlePlayerKeyboard(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const tagName = target?.tagName?.toLowerCase();
+      if (
+        target?.isContentEditable ||
+        tagName === "input" ||
+        tagName === "textarea" ||
+        tagName === "select"
+      ) {
+        return;
+      }
+
+      const video = videoRef.current;
+      if (!video || !activeLecture?.video_url) return;
+
+      if (event.code === "Space" || event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        togglePlayback();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        seekTo(video.currentTime - 10);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        seekTo(video.currentTime + 10);
+      } else if (event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        toggleMute();
+      } else if (event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        void toggleFullscreen();
+      }
+    }
+
+    window.addEventListener("keydown", handlePlayerKeyboard);
+    return () => window.removeEventListener("keydown", handlePlayerKeyboard);
+  }, [activeLecture?.video_url]);
 
   if (loading) {
     return <main className="p-8">Loading course...</main>;
@@ -919,93 +1080,103 @@ export default function LectureLearningPage() {
   }
 
   const modules = course.modules ?? [];
+  const totalLectures = modules.reduce(
+    (total, module) => total + module.lectures.length,
+    0,
+  );
+  const learningTabs: { id: LearningTab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "qa", label: "Q&A" },
+    { id: "notes", label: "Notes" },
+    { id: "announcements", label: "Announcements" },
+    { id: "tools", label: "Learning tools" },
+  ];
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground md:px-8">
-      <div className="mx-auto max-w-7xl">
-        <Link to="/my-courses" className="text-sm underline">
-          ← My Courses
-        </Link>
-
-        <h1 className="mb-2 mt-4 text-3xl font-bold">{course.title}</h1>
-
-        {course.description && (
-          <p className="mb-6 text-muted-foreground">{course.description}</p>
-        )}
-        <section className="mb-6 space-y-4 rounded-xl border bg-card p-5">
-          <div>
-            <h2 className="text-xl font-semibold">Course Announcements</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Important updates from your instructor.
-            </p>
+    <main className="min-h-screen bg-muted/20 text-foreground">
+      {/* Udemy-inspired course header */}
+      <header className="border-b border-border/80 bg-card">
+        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-5 lg:px-6">
+          <div className="min-w-0">
+            <Link
+              to="/my-courses"
+              className="text-xs text-muted-foreground transition hover:text-foreground"
+            >
+              ← My Courses
+            </Link>
+            <h1 className="mt-1 truncate text-base font-semibold sm:text-lg">
+              {course.title}
+            </h1>
+            {course.description && (
+              <p className="mt-1 line-clamp-1 max-w-3xl text-xs text-muted-foreground">
+                {course.description}
+              </p>
+            )}
           </div>
 
-          {announcementsLoading ? (
-            <p className="text-sm text-muted-foreground">
-              Loading announcements...
-            </p>
-          ) : announcementsError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {announcementsError}
-            </p>
-          ) : announcements.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No announcements published yet.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {announcements.map((announcement) => (
-                <article
-                  key={announcement.id}
-                  className="rounded-lg border p-4"
-                >
-                  <h3 className="font-semibold">{announcement.title}</h3>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {modules.length} sections · {totalLectures} lectures
+            </span>
+            <span className="rounded-md border px-3 py-1.5 text-xs">
+              {progress?.is_completed ? "✓ Lecture completed" : "In progress"}
+            </span>
+          </div>
+        </div>
+      </header>
 
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-                    {announcement.message}
-                  </p>
+      {message && (
+        <div
+          role="status"
+          className="mx-auto mt-3 max-w-[1680px] px-4 text-sm text-green-600 sm:px-6 lg:px-7"
+        >
+          {message}
+        </div>
+      )}
+      {error && (
+        <div
+          role="alert"
+          className="mx-auto mt-3 max-w-[1680px] px-4 text-sm text-destructive sm:px-6 lg:px-7"
+        >
+          {error}
+        </div>
+      )}
 
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Published:{" "}
-                    {new Date(announcement.created_at).toLocaleString()}
-                  </p>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {message && (
-          <p role="status" className="mb-4 text-sm">
-            {message}
-          </p>
-        )}
-
-        {error && (
-          <p role="alert" className="mb-4 text-sm text-destructive">
-            {error}
-          </p>
-        )}
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <section className="min-w-0">
-            {activeLecture ? (
-              <>
-                <div className="overflow-hidden rounded-xl bg-black">
-                  {activeLecture.video_url ? (
+      {/* Main learning area: player/content on left, course navigation on right */}
+      <div className="mx-auto grid w-full max-w-[1680px] grid-cols-1 items-start gap-4 px-3 py-4 sm:gap-5 sm:px-5 lg:px-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,340px)]">
+        <section className="min-w-0 overflow-hidden">
+          {activeLecture ? (
+            <>
+              <div
+                ref={playerContainerRef}
+                className={`group/player relative w-full overflow-hidden rounded-xl border border-border/70 bg-[#070b14] shadow-xl ${
+                  controlsVisible || !isPlaying
+                    ? "cursor-default"
+                    : "cursor-none"
+                }`}
+                onMouseMove={revealPlayerControls}
+                onMouseLeave={handlePlayerMouseLeave}
+                onTouchStart={revealPlayerControls}
+              >
+                {activeLecture.video_url ? (
+                  <>
                     <video
                       ref={videoRef}
                       key={activeLecture.id}
                       id="course-lecture-video"
-                      className="aspect-video w-full"
-                      controls
+                      className="block aspect-video max-h-[min(68vh,760px)] w-full bg-black object-contain"
                       playsInline
                       preload="metadata"
                       src={activeLecture.video_url}
                       onLoadedMetadata={(event) => {
                         const video = event.currentTarget;
-
                         const savedSeconds = progress?.watched_seconds ?? 0;
+                        setPlayerDuration(
+                          Number.isFinite(video.duration) ? video.duration : 0,
+                        );
+                        setPlayerTime(video.currentTime || 0);
+                        video.volume = volume;
+                        video.playbackRate = playbackRate;
 
                         if (
                           savedSeconds > 0 &&
@@ -1013,11 +1184,18 @@ export default function LectureLearningPage() {
                           savedSeconds < video.duration
                         ) {
                           video.currentTime = savedSeconds;
+                          setPlayerTime(savedSeconds);
                         }
+                      }}
+                      onDurationChange={(event) => {
+                        const duration = event.currentTarget.duration;
+                        setPlayerDuration(
+                          Number.isFinite(duration) ? duration : 0,
+                        );
                       }}
                       onTimeUpdate={(event) => {
                         const video = event.currentTarget;
-
+                        setPlayerTime(video.currentTime);
                         const currentSecond = Math.floor(video.currentTime);
 
                         if (
@@ -1026,491 +1204,967 @@ export default function LectureLearningPage() {
                           currentSecond !== lastSavedSecondRef.current
                         ) {
                           lastSavedSecondRef.current = currentSecond;
-
                           void saveProgress(video.currentTime, false);
                         }
                       }}
+                      onPlay={() => {
+                        setIsPlaying(true);
+                        revealPlayerControls();
+                      }}
+                      onPause={() => {
+                        setIsPlaying(false);
+                        clearControlsHideTimer();
+                        setControlsVisible(true);
+                      }}
+                      onVolumeChange={(event) => {
+                        setIsMuted(event.currentTarget.muted);
+                        setVolume(event.currentTarget.volume);
+                      }}
+                      onRateChange={(event) =>
+                        setPlaybackRate(event.currentTarget.playbackRate)
+                      }
                       onEnded={(event) => {
+                        setIsPlaying(false);
+                        clearControlsHideTimer();
+                        setControlsVisible(true);
                         void saveProgress(event.currentTarget.duration, true);
                       }}
                     />
-                  ) : (
-                    <p className="p-8 text-white">No video available.</p>
-                  )}
-                </div>
 
-                <h2 className="mt-4 text-2xl font-semibold">
-                  {activeLecture.title}
-                </h2>
+                    {controlsLocked ? (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                        <button
+                          type="button"
+                          onClick={() => setControlsLocked(false)}
+                          className="flex items-center gap-2 rounded-full border border-white/20 bg-black/75 px-4 py-3 text-sm font-semibold text-white shadow-lg backdrop-blur transition hover:bg-black"
+                          aria-label="Unlock video controls"
+                        >
+                          <Unlock className="h-4 w-4" aria-hidden="true" />
+                          Unlock controls
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={togglePlayback}
+                          className="absolute inset-0 z-[1] cursor-pointer"
+                          aria-label={isPlaying ? "Pause video" : "Play video"}
+                          title="Play / Pause (Space)"
+                        />
 
-                {progress?.is_completed && (
-                  <p className="mt-2 text-sm text-green-600">
-                    ✓ Lecture completed
-                  </p>
-                )}
-
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (videoRef.current) {
-                        void saveProgress(videoRef.current.currentTime, true);
-                      }
-                    }}
-                    className="rounded-lg border px-4 py-2"
-                  >
-                    Mark as completed
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void addBookmark()}
-                    className="rounded-lg border px-4 py-2"
-                  >
-                    Bookmark current time
-                  </button>
-                </div>
-
-                {activeLecture.resource_urls &&
-                  activeLecture.resource_urls.length > 0 && (
-                    <section className="mt-6 rounded-xl border p-5">
-                      <h3 className="text-lg font-semibold">
-                        Lecture Resources
-                      </h3>
-
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {activeLecture.resource_urls.length} resource file
-                        {activeLecture.resource_urls.length === 1
-                          ? ""
-                          : "s"}{" "}
-                        available.
-                      </p>
-
-                      <ul className="mt-3 space-y-3">
-                        {activeLecture.resource_urls.map((resourceKey) => {
-                          const fileName =
-                            resourceKey.split("/").pop() ?? "Resource file";
-
-                          return (
-                            <li
-                              key={resourceKey}
-                              className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted p-3"
+                        {/* Centered cinematic playback controls */}
+                        <div
+                          className={`pointer-events-none absolute inset-0 z-[3] flex items-center justify-center transition-opacity duration-300 ${
+                            controlsVisible || !isPlaying
+                              ? "opacity-100"
+                              : "opacity-0"
+                          }`}
+                        >
+                          <div
+                            className={`pointer-events-auto flex items-center gap-5 transition-opacity sm:gap-8 ${
+                              controlsVisible || !isPlaying
+                                ? "opacity-100"
+                                : "pointer-events-none opacity-0"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => seekTo(playerTime - 10)}
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-14 sm:w-14"
+                              title="Rewind 10 seconds"
+                              aria-label="Rewind 10 seconds"
                             >
-                              <div className="min-w-0">
-                                <p className="break-all text-sm font-medium">
-                                  {fileName}
-                                </p>
+                              <RotateCcw className="h-5 w-5 sm:h-6 sm:w-6" />
+                              <span className="absolute mt-7 text-[9px] font-semibold sm:mt-8">
+                                10
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={togglePlayback}
+                              className="flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-xl backdrop-blur-md transition hover:scale-110 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[76px] sm:w-[76px]"
+                              title={
+                                isPlaying ? "Pause (Space)" : "Play (Space)"
+                              }
+                              aria-label={
+                                isPlaying ? "Pause video" : "Play video"
+                              }
+                            >
+                              {isPlaying ? (
+                                <Pause className="h-7 w-7 fill-current sm:h-9 sm:w-9" />
+                              ) : (
+                                <Play className="ml-1 h-7 w-7 fill-current sm:h-9 sm:w-9" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => seekTo(playerTime + 10)}
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-14 sm:w-14"
+                              title="Forward 10 seconds"
+                              aria-label="Forward 10 seconds"
+                            >
+                              <RotateCw className="h-5 w-5 sm:h-6 sm:w-6" />
+                              <span className="absolute mt-7 text-[9px] font-semibold sm:mt-8">
+                                10
+                              </span>
+                            </button>
+                          </div>
+                        </div>
 
-                                <p className="text-xs text-muted-foreground">
-                                  Lecture PDF / Slides
-                                </p>
-                              </div>
+                        <div
+                          className={`pointer-events-none absolute inset-x-0 bottom-0 z-[4] bg-gradient-to-t from-[#05060b]/95 via-[#080a12]/75 to-transparent px-3 pb-3 pt-14 text-white transition-all duration-300 sm:px-5 sm:pb-4 ${
+                            controlsVisible || !isPlaying
+                              ? "translate-y-0 opacity-100"
+                              : "pointer-events-none translate-y-2 opacity-0"
+                          }`}
+                        >
+                          <div className="pointer-events-auto mb-3 flex items-center gap-3">
+                            <span className="min-w-[42px] text-[11px] font-medium tabular-nums text-white/90">
+                              {formatTime(playerTime)}
+                            </span>
+                            <input
+                              aria-label="Seek video"
+                              type="range"
+                              min={0}
+                              max={playerDuration || 0}
+                              step={0.1}
+                              value={Math.min(playerTime, playerDuration || 0)}
+                              onChange={(event) =>
+                                seekTo(Number(event.target.value))
+                              }
+                              className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/25 accent-violet-400"
+                              style={{
+                                background: `linear-gradient(to right, #a78bfa ${
+                                  playerDuration
+                                    ? (playerTime / playerDuration) * 100
+                                    : 0
+                                }%, rgba(255,255,255,.3) 0%)`,
+                              }}
+                            />
+                            <span className="min-w-[42px] text-right text-[11px] tabular-nums text-white/75">
+                              {formatTime(playerDuration)}
+                            </span>
+                          </div>
 
+                          <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                            <div className="flex items-center gap-1 sm:gap-2">
                               <button
                                 type="button"
-                                disabled={downloadingKey !== null}
-                                onClick={() =>
-                                  void downloadResource(
-                                    activeLecture.id,
-
-                                    resourceKey,
-                                  )
-                                }
-                                className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+                                onClick={togglePlayback}
+                                className="rounded-lg p-2 text-lg transition hover:bg-white/15"
+                                aria-label={isPlaying ? "Pause" : "Play"}
+                                title="Play / Pause (Space or K)"
                               >
-                                {downloadingKey === resourceKey
-                                  ? "Preparing..."
-                                  : "Download"}
+                                {isPlaying ? (
+                                  <Pause className="h-5 w-5" />
+                                ) : (
+                                  <Play className="h-5 w-5 fill-current" />
+                                )}
                               </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                              <button
+                                type="button"
+                                onClick={() => seekTo(playerTime - 10)}
+                                className="rounded-lg px-2 py-2 text-xs font-semibold transition hover:bg-white/15"
+                                title="Back 10 seconds (←)"
+                                aria-label="Back 10 seconds"
+                              >
+                                <RotateCcw className="h-4 w-4" />
+                                <span className="ml-1 text-[10px]">10</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => seekTo(playerTime + 10)}
+                                className="rounded-lg px-2 py-2 text-xs font-semibold transition hover:bg-white/15"
+                                title="Forward 10 seconds (→)"
+                                aria-label="Forward 10 seconds"
+                              >
+                                <RotateCw className="h-4 w-4" />
+                                <span className="ml-1 text-[10px]">10</span>
+                              </button>
+                              <div className="ml-1 flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={toggleMute}
+                                  className="rounded-lg p-2 text-base transition hover:bg-white/15"
+                                  aria-label={isMuted ? "Unmute" : "Mute"}
+                                  title="Mute / Unmute (M)"
+                                >
+                                  {isMuted || volume === 0 ? (
+                                    <VolumeX className="h-5 w-5" />
+                                  ) : volume < 0.5 ? (
+                                    <Volume1 className="h-5 w-5" />
+                                  ) : (
+                                    <Volume2 className="h-5 w-5" />
+                                  )}
+                                </button>
+                                <input
+                                  aria-label="Volume"
+                                  type="range"
+                                  min={0}
+                                  max={1}
+                                  step={0.05}
+                                  value={isMuted ? 0 : volume}
+                                  onChange={(event) =>
+                                    changeVolume(Number(event.target.value))
+                                  }
+                                  className="hidden h-1 w-20 cursor-pointer accent-indigo-400 sm:block"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1 sm:gap-2">
+                              <label className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-white/90 hover:bg-white/10">
+                                <span className="hidden sm:inline">Speed</span>
+                                <select
+                                  aria-label="Playback speed"
+                                  value={playbackRate}
+                                  onChange={(event) =>
+                                    changePlaybackRate(
+                                      Number(event.target.value),
+                                    )
+                                  }
+                                  className="cursor-pointer bg-transparent text-xs font-semibold text-white outline-none"
+                                >
+                                  {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map(
+                                    (rate) => (
+                                      <option
+                                        key={rate}
+                                        value={rate}
+                                        className="bg-slate-900 text-white"
+                                      >
+                                        {rate === 1 ? "Normal" : `${rate}x`}
+                                      </option>
+                                    ),
+                                  )}
+                                </select>
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => setControlsLocked(true)}
+                                className="rounded-lg p-2 text-sm transition hover:bg-white/15"
+                                aria-label="Lock video controls"
+                                title="Lock controls"
+                              >
+                                <Lock className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void toggleFullscreen()}
+                                className="rounded-lg p-2 text-base transition hover:bg-white/15"
+                                aria-label="Toggle fullscreen"
+                                title="Fullscreen (F)"
+                              >
+                                <Maximize className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex aspect-video items-center justify-center text-sm text-white">
+                    No video available.
+                  </div>
+                )}
+              </div>
+
+              <div className="px-4 py-4 sm:px-6 lg:px-7">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Current lecture
+                    </p>
+                    <h2 className="mt-1 text-xl font-bold sm:text-2xl">
+                      {activeLecture.title}
+                    </h2>
+                    {progress?.is_completed && (
+                      <p className="mt-2 text-sm font-medium text-green-600">
+                        ✓ Lecture completed
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (videoRef.current) {
+                          void saveProgress(videoRef.current.currentTime, true);
+                        }
+                      }}
+                      className="rounded-md border px-3 py-2 text-sm transition hover:bg-muted"
+                    >
+                      Mark as completed
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void addBookmark()}
+                      className="rounded-md border px-3 py-2 text-sm transition hover:bg-muted"
+                    >
+                      Bookmark current time
+                    </button>
+                  </div>
+                </div>
+
+                {/* Learning navigation tabs */}
+                <nav
+                  aria-label="Course learning sections"
+                  className="mt-5 flex gap-4 overflow-x-auto border-b"
+                >
+                  {learningTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveLearningTab(tab.id)}
+                      aria-current={
+                        activeLearningTab === tab.id ? "page" : undefined
+                      }
+                      className={`-mb-px shrink-0 border-b-2 px-1 pb-3 text-sm transition ${
+                        activeLearningTab === tab.id
+                          ? "border-primary font-semibold text-foreground"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {tab.label}
+                      {tab.id === "qa" && discussions.length > 0 && (
+                        <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-xs">
+                          {discussions.length}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </nav>
+
+                <div className="min-h-[280px] py-5">
+                  {activeLearningTab === "overview" && (
+                    <div className="space-y-6">
+                      <section>
+                        <h3 className="text-lg font-semibold">
+                          About this lecture
+                        </h3>
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+                          {course.description ||
+                            "Continue learning with the current lecture and its resources."}
+                        </p>
+                      </section>
+
+                      <section>
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <h3 className="font-semibold">Lecture resources</h3>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              Download the materials provided for this lecture.
+                            </p>
+                          </div>
+                          <span className="text-xs text-muted-foreground">
+                            {activeLecture.resource_urls?.length ?? 0} files
+                          </span>
+                        </div>
+
+                        {activeLecture.resource_urls?.length ? (
+                          <ul className="mt-3 divide-y rounded-lg border">
+                            {activeLecture.resource_urls.map((resourceKey) => {
+                              const fileName =
+                                resourceKey.split("/").pop() ?? "Resource file";
+
+                              return (
+                                <li
+                                  key={resourceKey}
+                                  className="flex flex-wrap items-center justify-between gap-3 p-3"
+                                >
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    <span className="rounded-md bg-muted p-2 text-xs">
+                                      PDF
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="break-all text-sm font-medium">
+                                        {fileName}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        Lecture resource
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    disabled={downloadingKey !== null}
+                                    onClick={() =>
+                                      void downloadResource(
+                                        activeLecture.id,
+                                        resourceKey,
+                                      )
+                                    }
+                                    className="rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                                  >
+                                    {downloadingKey === resourceKey
+                                      ? "Preparing..."
+                                      : "Download"}
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <p className="mt-3 rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+                            No resources available for this lecture yet.
+                          </p>
+                        )}
+                      </section>
+
+                      <section className="space-y-3">
+                        <h3 className="font-semibold">Course overview</h3>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="rounded-lg border p-4">
+                            <p className="text-xs text-muted-foreground">
+                              Modules
+                            </p>
+                            <p className="mt-1 text-xl font-semibold">
+                              {modules.length}
+                            </p>
+                          </div>
+                          <div className="rounded-lg border p-4">
+                            <p className="text-xs text-muted-foreground">
+                              Lectures
+                            </p>
+                            <p className="mt-1 text-xl font-semibold">
+                              {totalLectures}
+                            </p>
+                          </div>
+                        </div>
+                      </section>
+
+                      <section className="space-y-3">
+                        <h3 className="font-semibold">Assignments</h3>
+                        {assignments.length === 0 ? (
+                          <p className="rounded-lg border p-4 text-sm text-muted-foreground">
+                            No assignments available yet.
+                          </p>
+                        ) : (
+                          assignments.map((assignment) => {
+                            const submission = assignmentResults.find(
+                              (result) =>
+                                result.assignment_id === assignment.id,
+                            );
+
+                            return (
+                              <article
+                                key={assignment.id}
+                                className="rounded-lg border p-4"
+                              >
+                                <div className="flex flex-wrap justify-between gap-2">
+                                  <h4 className="font-medium">
+                                    {assignment.title}
+                                  </h4>
+                                  <span className="text-xs text-muted-foreground">
+                                    {submission ? "Submitted" : "Not submitted"}
+                                  </span>
+                                </div>
+                                {assignment.instructions && (
+                                  <p className="mt-2 text-sm text-muted-foreground">
+                                    {assignment.instructions}
+                                  </p>
+                                )}
+                                {submission && (
+                                  <div className="mt-3 rounded-md bg-muted p-3 text-sm">
+                                    <p>
+                                      Submitted:{" "}
+                                      {new Date(
+                                        submission.submitted_at,
+                                      ).toLocaleString()}
+                                    </p>
+                                    <p className="mt-1">
+                                      {submission.grade === null
+                                        ? "Pending review"
+                                        : `Grade: ${submission.grade}/100`}
+                                    </p>
+                                    {submission.feedback && (
+                                      <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
+                                        {submission.feedback}
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
+                                <div className="mt-3 flex flex-wrap items-center gap-3">
+                                  <input
+                                    type="file"
+                                    accept=".pdf,.zip,.js,.ts,.py,.txt"
+                                    onChange={(event) => {
+                                      const file =
+                                        event.target.files?.[0] ?? null;
+                                      setAssignmentFiles((current) => ({
+                                        ...current,
+                                        [assignment.id]: file,
+                                      }));
+                                      setAssignmentMessages((current) => ({
+                                        ...current,
+                                        [assignment.id]: "",
+                                      }));
+                                    }}
+                                    className="block min-w-0 flex-1 text-xs"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      submittingAssignmentId === assignment.id
+                                    }
+                                    onClick={() =>
+                                      void submitAssignment(assignment.id)
+                                    }
+                                    className="rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground disabled:opacity-50"
+                                  >
+                                    {submittingAssignmentId === assignment.id
+                                      ? "Submitting..."
+                                      : "Submit assignment"}
+                                  </button>
+                                </div>
+                                {assignmentMessages[assignment.id] && (
+                                  <p
+                                    role="status"
+                                    className="mt-2 text-xs text-muted-foreground"
+                                  >
+                                    {assignmentMessages[assignment.id]}
+                                  </p>
+                                )}
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                  Due:{" "}
+                                  {assignment.due_date
+                                    ? new Date(
+                                        assignment.due_date,
+                                      ).toLocaleDateString()
+                                    : "No deadline"}
+                                </p>
+                              </article>
+                            );
+                          })
+                        )}
+                      </section>
+
+                      <section className="space-y-3">
+                        <h3 className="font-semibold">Quizzes</h3>
+                        {quizzes.length === 0 ? (
+                          <p className="rounded-lg border p-4 text-sm text-muted-foreground">
+                            No approved quizzes available yet.
+                          </p>
+                        ) : (
+                          quizzes.map((quiz) => (
+                            <article
+                              key={quiz.id}
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+                            >
+                              <div>
+                                <h4 className="font-medium">{quiz.title}</h4>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  {quiz.is_ai_generated
+                                    ? "AI generated quiz"
+                                    : "Instructor created quiz"}
+                                </p>
+                              </div>
+                              <Link
+                                to={`/quizzes/${quiz.id}/attempt`}
+                                className="rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground"
+                              >
+                                Start quiz
+                              </Link>
+                            </article>
+                          ))
+                        )}
+                      </section>
+                    </div>
+                  )}
+
+                  {activeLearningTab === "qa" && (
+                    <section>
+                      <div className="mb-4">
+                        <h3 className="text-lg font-semibold">
+                          Course discussions
+                        </h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Ask questions and discuss this course with other
+                          learners.
+                        </p>
+                      </div>
+                      <div className="space-y-3">
+                        <input
+                          type="text"
+                          value={discussionTitle}
+                          onChange={(event) =>
+                            setDiscussionTitle(event.target.value)
+                          }
+                          placeholder="Discussion title"
+                          maxLength={200}
+                          className="w-full rounded-lg border bg-background p-3 text-sm"
+                        />
+                        <textarea
+                          value={discussionContent}
+                          onChange={(event) =>
+                            setDiscussionContent(event.target.value)
+                          }
+                          placeholder="Write your question or message..."
+                          rows={4}
+                          className="w-full rounded-lg border bg-background p-3 text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void createDiscussion()}
+                          disabled={
+                            discussionLoading ||
+                            !discussionTitle.trim() ||
+                            !discussionContent.trim()
+                          }
+                          className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+                        >
+                          {discussionLoading
+                            ? "Please wait..."
+                            : "Post discussion"}
+                        </button>
+                        {discussionMessage && (
+                          <p
+                            role="status"
+                            className="text-sm text-muted-foreground"
+                          >
+                            {discussionMessage}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-6 space-y-3">
+                        {discussionLoading && discussions.length === 0 && (
+                          <p className="text-sm text-muted-foreground">
+                            Loading discussions...
+                          </p>
+                        )}
+                        {!discussionLoading && discussions.length === 0 && (
+                          <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+                            No discussions yet. Start the first discussion!
+                          </p>
+                        )}
+                        {discussions.map((discussion) => (
+                          <article
+                            key={discussion.id}
+                            className="rounded-lg border p-4"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-sm font-medium">
+                                {discussion.author_name || "Course member"}
+                              </p>
+                              <div className="flex items-center gap-2">
+                                {discussion.is_pinned && (
+                                  <span className="rounded-full bg-muted px-2 py-1 text-xs">
+                                    Pinned
+                                  </span>
+                                )}
+                                <span className="text-xs text-muted-foreground">
+                                  {new Date(
+                                    discussion.created_at,
+                                  ).toLocaleString()}
+                                </span>
+                                {(currentUser?.id === discussion.author_id ||
+                                  isInstructor) && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      deleteDiscussion(discussion.id)
+                                    }
+                                    disabled={
+                                      deletingDiscussionId === discussion.id
+                                    }
+                                    className="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                  >
+                                    {deletingDiscussionId === discussion.id
+                                      ? "Deleting..."
+                                      : "Delete"}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            {discussion.title && (
+                              <h4 className="mt-3 font-semibold">
+                                {discussion.title}
+                              </h4>
+                            )}
+                            <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+                              {discussion.content}
+                            </p>
+                            {discussion.parent_id && (
+                              <p className="mt-2 text-xs text-muted-foreground">
+                                Reply
+                              </p>
+                            )}
+                          </article>
+                        ))}
+                      </div>
                     </section>
                   )}
 
-                <section className="mt-8 rounded-xl border p-5">
-                  <h3 className="text-lg font-semibold">Lecture Notes</h3>
-
-                  <textarea
-                    value={noteContent}
-                    onChange={(event) => setNoteContent(event.target.value)}
-                    placeholder="Write a note about this moment in the lecture..."
-                    rows={4}
-                    className="mt-3 w-full rounded-lg border bg-background p-3"
-                  />
-
-                  <button
-                    type="button"
-                    disabled={saving || !noteContent.trim()}
-                    onClick={() => void addNote()}
-                    className="mt-3 rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-                  >
-                    {saving ? "Saving..." : "Save note at current time"}
-                  </button>
-
-                  <ul className="mt-5 space-y-3">
-                    {notes.map((note) => (
-                      <li key={note.id} className="rounded-lg bg-muted p-3">
-                        <button
-                          type="button"
-                          className="font-medium underline"
-                          onClick={() => seekTo(note.timestamp_seconds)}
-                        >
-                          {formatTime(note.timestamp_seconds)}
-                        </button>
-
-                        <p className="mt-1 whitespace-pre-wrap">
-                          {note.content}
-                        </p>
-                      </li>
-                    ))}
-
-                    {notes.length === 0 && (
-                      <li className="text-sm text-muted-foreground">
-                        No notes for this lecture yet.
-                      </li>
-                    )}
-                  </ul>
-                </section>
-
-                <section className="mt-6 rounded-xl border p-5">
-                  <h3 className="text-lg font-semibold">Bookmarks</h3>
-
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {bookmarks.map((bookmark) => (
-                      <li key={bookmark.id}>
-                        <button
-                          type="button"
-                          className="rounded-lg border px-3 py-2 underline"
-                          onClick={() => seekTo(bookmark.timestamp_seconds)}
-                        >
-                          {formatTime(bookmark.timestamp_seconds)}
-                        </button>
-                      </li>
-                    ))}
-
-                    {bookmarks.length === 0 && (
-                      <li className="text-sm text-muted-foreground">
-                        No bookmarks yet.
-                      </li>
-                    )}
-                  </ul>
-                </section>
-                <section className="mt-8">
-                  <AiTutorPanel courseId={course.id} />
-                </section>
-                {activeLecture && (
-                  <LectureSummary lectureId={activeLecture.id} />
-                )}
-                {course?.modules && (
-                  <AdaptivePracticeQuiz modules={course.modules} />
-                )}
-                {course?.modules && (
-                  <ModuleFlashcards modules={course.modules} />
-                )}
-              </>
-            ) : (
-              <p className="rounded-xl border p-8">
-                {message || "No lecture is available for this course yet."}
-              </p>
-            )}
-          </section>
-
-          <aside className="rounded-xl border p-4">
-            <h2 className="text-lg font-semibold">Course Content</h2>
-
-            <div className="mt-4 space-y-5">
-              {modules.map((module) => (
-                <section key={module.id}>
-                  <h3 className="mb-2 font-medium">{module.title}</h3>
-
-                  <ul className="space-y-2">
-                    {module.lectures.map((lecture) => (
-                      <li key={lecture.id}>
-                        <button
-                          type="button"
-                          onClick={() => void loadLectureData(lecture)}
-                          className={`w-full rounded-lg border p-3 text-left text-sm ${
-                            activeLecture?.id === lecture.id
-                              ? "border-primary bg-muted"
-                              : ""
-                          }`}
-                        >
-                          <span>{lecture.title}</span>
-
-                          {activeLecture?.id === lecture.id &&
-                            progress?.is_completed && (
-                              <span className="ml-2 text-green-600">✓</span>
-                            )}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-
-              {modules.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  No course modules available.
-                </p>
-              )}
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      <div className="mx-auto mt-8 max-w-7xl px-4 md:px-8">
-        <section className="rounded-xl border bg-card p-5">
-          <div className="mb-5">
-            <h2 className="text-xl font-semibold">Course Discussions</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Ask questions and discuss this course with other learners.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <input
-              type="text"
-              value={discussionTitle}
-              onChange={(event) => setDiscussionTitle(event.target.value)}
-              placeholder="Discussion title"
-              maxLength={200}
-              className="w-full rounded-lg border bg-background p-3"
-            />
-            <textarea
-              value={discussionContent}
-              onChange={(event) => setDiscussionContent(event.target.value)}
-              placeholder="Write your question or message..."
-              rows={4}
-              className="w-full rounded-lg border bg-background p-3"
-            />
-            <button
-              type="button"
-              onClick={() => void createDiscussion()}
-              disabled={
-                discussionLoading ||
-                !discussionTitle.trim() ||
-                !discussionContent.trim()
-              }
-              className="rounded-lg bg-primary px-5 py-2 text-primary-foreground disabled:opacity-50"
-            >
-              {discussionLoading ? "Please wait..." : "Post Discussion"}
-            </button>
-            {discussionMessage && (
-              <p role="status" className="text-sm text-muted-foreground">
-                {discussionMessage}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-6 space-y-4">
-            {discussionLoading && discussions.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                Loading discussions...
-              </p>
-            )}
-            {!discussionLoading && discussions.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No discussions yet. Start the first discussion!
-              </p>
-            )}
-            {discussions.map((discussion) => (
-              <article key={discussion.id} className="rounded-lg border p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">
-                    {discussion.author_name || "Course member"}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    {discussion.is_pinned && (
-                      <span className="rounded-full bg-muted px-2 py-1 text-xs">
-                        Pinned
-                      </span>
-                    )}
-
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(discussion.created_at).toLocaleString()}
-                    </span>
-
-                    {(currentUser?.id === discussion.author_id ||
-                      isInstructor) && (
+                  {activeLearningTab === "notes" && (
+                    <section>
+                      <h3 className="text-lg font-semibold">
+                        My lecture notes
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Save notes at the current playback timestamp.
+                      </p>
+                      <textarea
+                        value={noteContent}
+                        onChange={(event) => setNoteContent(event.target.value)}
+                        placeholder="Write a note about this moment in the lecture..."
+                        rows={4}
+                        className="mt-4 w-full rounded-lg border bg-background p-3 text-sm"
+                      />
                       <button
                         type="button"
-                        onClick={() => deleteDiscussion(discussion.id)}
-                        disabled={deletingDiscussionId === discussion.id}
-                        className="rounded-md px-2 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={saving || !noteContent.trim()}
+                        onClick={() => void addNote()}
+                        className="mt-3 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
                       >
-                        {deletingDiscussionId === discussion.id
-                          ? "Deleting..."
-                          : "Delete"}
+                        {saving ? "Saving..." : "Save note at current time"}
                       </button>
-                    )}
-                  </div>
-                </div>
-                {discussion.title && (
-                  <h3 className="mt-3 font-semibold">{discussion.title}</h3>
-                )}
-                <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-                  {discussion.content}
-                </p>
-                {discussion.parent_id && (
-                  <p className="mt-2 text-xs text-muted-foreground">Reply</p>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        {/* Assignments */}
-
-        <section className="rounded-xl border bg-card p-5">
-          <h2 className="text-xl font-semibold">Assignments</h2>
-
-          <div className="mt-4 space-y-3">
-            {assignments.map((assignment) => (
-              <article key={assignment.id} className="rounded-lg border p-4">
-                <h3 className="font-medium">{assignment.title}</h3>
-
-                {assignment.instructions && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {assignment.instructions}
-                  </p>
-                )}
-
-                {(() => {
-                  const submission = assignmentResults.find(
-                    (result) => result.assignment_id === assignment.id,
-                  );
-
-                  if (!submission) {
-                    return (
-                      <p className="mt-3 text-sm text-muted-foreground">
-                        Status: Not submitted
-                      </p>
-                    );
-                  }
-
-                  return (
-                    <div className="mt-4 rounded-lg bg-muted p-4">
-                      <p className="font-medium text-green-600">✓ Submitted</p>
-
-                      <p className="mt-2 text-sm">
-                        Submitted at:{" "}
-                        {new Date(submission.submitted_at).toLocaleString()}
-                      </p>
-
-                      <p className="mt-2 text-sm font-medium">
-                        {submission.grade === null
-                          ? "Status: Pending Review"
-                          : `Grade: ${submission.grade}/100`}
-                      </p>
-
-                      {submission.feedback && (
-                        <div className="mt-3">
-                          <p className="text-sm font-medium">
-                            Instructor Feedback
+                      <div className="mt-6 space-y-3">
+                        {notes.map((note) => (
+                          <article
+                            key={note.id}
+                            className="rounded-lg border p-4"
+                          >
+                            <button
+                              type="button"
+                              className="text-sm font-semibold text-primary hover:underline"
+                              onClick={() => seekTo(note.timestamp_seconds)}
+                            >
+                              {formatTime(note.timestamp_seconds)} · Jump to
+                              lecture
+                            </button>
+                            <p className="mt-2 whitespace-pre-wrap text-sm">
+                              {note.content}
+                            </p>
+                          </article>
+                        ))}
+                        {notes.length === 0 && (
+                          <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+                            No notes for this lecture yet.
                           </p>
+                        )}
+                      </div>
 
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-                            {submission.feedback}
-                          </p>
+                      <div className="mt-8">
+                        <h3 className="font-semibold">Bookmarks</h3>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {bookmarks.map((bookmark) => (
+                            <button
+                              key={bookmark.id}
+                              type="button"
+                              className="rounded-md border px-3 py-2 text-sm hover:bg-muted"
+                              onClick={() => seekTo(bookmark.timestamp_seconds)}
+                            >
+                              {formatTime(bookmark.timestamp_seconds)}
+                            </button>
+                          ))}
+                          {bookmarks.length === 0 && (
+                            <p className="text-sm text-muted-foreground">
+                              No bookmarks yet.
+                            </p>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  );
-                })()}
+                      </div>
+                    </section>
+                  )}
 
-                <div className="mt-4 space-y-3">
-                  <input
-                    type="file"
-                    accept=".pdf,.zip,.js,.ts,.py,.txt"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] ?? null;
+                  {activeLearningTab === "announcements" && (
+                    <section>
+                      <h3 className="text-lg font-semibold">
+                        Course announcements
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Important updates from your instructor.
+                      </p>
+                      <div className="mt-4 space-y-3">
+                        {announcementsLoading ? (
+                          <p className="text-sm text-muted-foreground">
+                            Loading announcements...
+                          </p>
+                        ) : announcementsError ? (
+                          <p role="alert" className="text-sm text-destructive">
+                            {announcementsError}
+                          </p>
+                        ) : announcements.length === 0 ? (
+                          <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+                            No announcements published yet.
+                          </p>
+                        ) : (
+                          announcements.map((announcement) => (
+                            <article
+                              key={announcement.id}
+                              className="rounded-lg border p-4"
+                            >
+                              <h4 className="font-semibold">
+                                {announcement.title}
+                              </h4>
+                              <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+                                {announcement.message}
+                              </p>
+                              <p className="mt-3 text-xs text-muted-foreground">
+                                Published:{" "}
+                                {new Date(
+                                  announcement.created_at,
+                                ).toLocaleString()}
+                              </p>
+                            </article>
+                          ))
+                        )}
+                      </div>
+                    </section>
+                  )}
 
-                      setAssignmentFiles((current) => ({
-                        ...current,
-
-                        [assignment.id]: file,
-                      }));
-
-                      setAssignmentMessages((current) => ({
-                        ...current,
-
-                        [assignment.id]: "",
-                      }));
-                    }}
-                    className="block w-full text-sm"
-                  />
-
-                  <button
-                    type="button"
-                    disabled={submittingAssignmentId === assignment.id}
-                    onClick={() => void submitAssignment(assignment.id)}
-                    className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-                  >
-                    {submittingAssignmentId === assignment.id
-                      ? "Submitting..."
-                      : "Submit Assignment"}
-                  </button>
-
-                  {assignmentMessages[assignment.id] && (
-                    <p role="status" className="text-sm text-muted-foreground">
-                      {assignmentMessages[assignment.id]}
-                    </p>
+                  {activeLearningTab === "tools" && (
+                    <section className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold">
+                          AI learning tools
+                        </h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Use AI tools to review and practice the course
+                          material.
+                        </p>
+                      </div>
+                      <LectureSummary lectureId={activeLecture.id} />
+                      <AdaptivePracticeQuiz modules={modules} />
+                      <ModuleFlashcards modules={modules} />
+                    </section>
                   )}
                 </div>
-
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Due date:{" "}
-                  {assignment.due_date
-                    ? new Date(assignment.due_date).toLocaleDateString()
-                    : "No deadline"}
-                </p>
-              </article>
-            ))}
-
-            {assignments.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No assignments available yet.
-              </p>
-            )}
-          </div>
+              </div>
+            </>
+          ) : (
+            <div className="m-4 rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
+              {message || "No lecture is available for this course yet."}
+            </div>
+          )}
         </section>
 
-        {/* Quizzes */}
-
-        <section className="rounded-xl border bg-card p-5">
-          <h2 className="text-xl font-semibold">Quizzes</h2>
-
-          <div className="mt-4 space-y-3">
-            {quizzes.map((quiz) => (
-              <article key={quiz.id} className="rounded-lg border p-4">
-                <h3 className="font-medium">{quiz.title}</h3>
-
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {quiz.is_ai_generated
-                    ? "AI Generated Quiz"
-                    : "Instructor Created Quiz"}
-                </p>
-
-                <Link
-                  to={`/quizzes/${quiz.id}/attempt`}
-                  className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-primary-foreground"
-                >
-                  Start Quiz
-                </Link>
-              </article>
-            ))}
-
-            {quizzes.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No approved quizzes available yet.
-              </p>
-            )}
+        {/* Course curriculum / AI assistant sidebar */}
+        <aside className="min-w-0 overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm xl:sticky xl:top-20 xl:max-h-[calc(100dvh-5rem)] xl:overflow-y-auto">
+          <div className="sticky top-0 z-10 flex border-b bg-card">
+            <button
+              type="button"
+              onClick={() => setSidebarTab("content")}
+              className={`flex-1 px-3 py-4 text-sm font-medium ${
+                sidebarTab === "content"
+                  ? "border-b-2 border-primary text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Curriculum
+            </button>
+            <button
+              type="button"
+              onClick={() => setSidebarTab("assistant")}
+              className={`flex-1 px-3 py-4 text-sm font-medium ${
+                sidebarTab === "assistant"
+                  ? "border-b-2 border-primary text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              ✦ AI Assistant
+            </button>
           </div>
-        </section>
+
+          {sidebarTab === "content" ? (
+            <div className="p-3">
+              <div className="mb-3">
+                <h2 className="font-semibold">Course curriculum</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {modules.length} sections · {totalLectures} lectures
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                {modules.map((module, moduleIndex) => (
+                  <details
+                    key={module.id}
+                    open={
+                      module.lectures.some(
+                        (lecture) => lecture.id === activeLecture?.id,
+                      ) || moduleIndex === 0
+                    }
+                    className="overflow-hidden rounded-lg border"
+                  >
+                    <summary className="cursor-pointer list-none bg-muted/60 px-3 py-3 hover:bg-muted">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold">
+                          {module.title}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {module.lectures.length} lectures
+                        </span>
+                      </div>
+                    </summary>
+                    <ul className="divide-y">
+                      {module.lectures.map((lecture, lectureIndex) => {
+                        const isActive = activeLecture?.id === lecture.id;
+                        return (
+                          <li key={lecture.id}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void loadLectureData(lecture);
+                                setActiveLearningTab("overview");
+                              }}
+                              className={`flex w-full items-start gap-2 px-3 py-3 text-left transition hover:bg-muted ${
+                                isActive ? "bg-primary/5" : ""
+                              }`}
+                            >
+                              <span
+                                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                                  isActive
+                                    ? "border-primary bg-primary text-primary-foreground"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
+                                {progress?.is_completed && isActive
+                                  ? "✓"
+                                  : lectureIndex + 1}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span
+                                  className={`block text-xs leading-5 ${
+                                    isActive
+                                      ? "font-semibold text-primary"
+                                      : "text-foreground"
+                                  }`}
+                                >
+                                  {lecture.title}
+                                </span>
+                                <span className="mt-1 block text-[11px] text-muted-foreground">
+                                  {isActive ? "Currently learning" : "Lecture"}
+                                </span>
+                              </span>
+                              {isActive && (
+                                <span className="mt-1 text-[10px] font-semibold text-primary">
+                                  NOW
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                ))}
+                {modules.length === 0 && (
+                  <p className="p-4 text-sm text-muted-foreground">
+                    No course modules available.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="min-w-0 p-2.5">
+              <AiTutorPanel courseId={course.id} />
+            </div>
+          )}
+        </aside>
       </div>
     </main>
   );

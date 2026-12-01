@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import axios from "axios";
 import {
-  ArrowLeft,
   BookOpen,
   Check,
   CheckCircle2,
@@ -64,15 +63,15 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
+  "w-full rounded-lg border border-border bg-background px-2 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
 
 const labelClass = "mb-2 block text-sm font-semibold";
 
 const primaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 
 const secondaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
 
 function StatusBadge({ status }: { status: Quiz["approval_status"] }) {
   const styles = {
@@ -394,22 +393,14 @@ export default function InstructorQuizManagementPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-muted/30 px-4 py-8 text-foreground sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <Link
-          to="/instructor/courses"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to My Courses
-        </Link>
-
+    <div className="w-full space-y-4 py-1 text-foreground">
+      <div className="w-full space-y-4">
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <FileQuestion className="h-6 w-6" />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-2xl">
               Quiz Management
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -423,7 +414,7 @@ export default function InstructorQuizManagementPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
+          <div className="flex items-center gap-2 rounded-lg border bg-card px-2 py-2.5 text-sm">
             <BookOpen className="h-4 w-4 text-primary" />
             <span className="font-semibold">{modules.length}</span>
             <span className="text-muted-foreground">Modules</span>
@@ -433,7 +424,7 @@ export default function InstructorQuizManagementPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+            className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
           >
             <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>{error}</p>
@@ -443,7 +434,7 @@ export default function InstructorQuizManagementPage() {
         {message && (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-700 dark:text-green-400"
+            className="flex items-start gap-3 rounded-lg border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-700 dark:text-green-400"
           >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <p>{message}</p>
@@ -451,55 +442,55 @@ export default function InstructorQuizManagementPage() {
         )}
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Total Quizzes</p>
               <FileQuestion className="h-5 w-5 text-primary" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {loadingQuizzes ? "—" : courseQuizzes.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Pending</p>
               <Clock3 className="h-5 w-5 text-amber-500" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {loadingQuizzes ? "—" : pendingCount}
             </p>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Approved</p>
               <CheckCircle2 className="h-5 w-5 text-green-600" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {loadingQuizzes ? "—" : approvedCount}
             </p>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Rejected</p>
               <XCircle className="h-5 w-5 text-destructive" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {loadingQuizzes ? "—" : rejectedCount}
             </p>
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <div className="border-b px-5 py-5 sm:px-7">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          <div className="border-b px-4 py-3 sm:px-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Plus className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold">Create a Manual Quiz</h2>
+                <h2 className="text-lg font-bold">Create a Manual Quiz</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Add a question and configure its correct answer.
                 </p>
@@ -507,14 +498,14 @@ export default function InstructorQuizManagementPage() {
             </div>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-4 sm:p-5">
             {loadingModules ? (
-              <div className="flex items-center gap-3 py-8 text-sm text-muted-foreground">
+              <div className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin" />
                 Loading course modules...
               </div>
             ) : modules.length === 0 ? (
-              <div className="rounded-xl border border-dashed px-5 py-10 text-center">
+              <div className="rounded-lg border border-dashed px-4 py-7 text-center">
                 <BookOpen className="mx-auto h-9 w-9 text-muted-foreground" />
                 <h3 className="mt-3 font-semibold">No modules available</h3>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
@@ -532,8 +523,8 @@ export default function InstructorQuizManagementPage() {
                 )}
               </div>
             ) : (
-              <form onSubmit={handleCreateQuiz} className="space-y-7">
-                <div className="grid gap-6 md:grid-cols-2">
+              <form onSubmit={handleCreateQuiz} className="space-y-5">
+                <div className="grid gap-4 md:grid-cols-2">
                   <div>
                     <label htmlFor="quiz-module" className={labelClass}>
                       Course Module
@@ -618,7 +609,7 @@ export default function InstructorQuizManagementPage() {
                 </div>
 
                 {questionType !== "short_answer" && (
-                  <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
+                  <div className="rounded-xl border bg-muted/20 p-4 sm:p-5">
                     <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
                         <h3 className="font-bold">Answer Options</h3>
@@ -637,7 +628,7 @@ export default function InstructorQuizManagementPage() {
                       {options.map((option, index) => (
                         <div
                           key={index}
-                          className={`rounded-xl border p-3 transition sm:p-4 ${
+                          className={`rounded-lg border p-3 transition sm:p-4 ${
                             option.is_correct
                               ? "border-green-500/40 bg-green-500/5"
                               : "border-border bg-card"
@@ -739,7 +730,7 @@ export default function InstructorQuizManagementPage() {
                 )}
 
                 {questionType === "short_answer" && (
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
                     <div className="flex items-start gap-3">
                       <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                       <div>
@@ -794,11 +785,11 @@ export default function InstructorQuizManagementPage() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <div className="border-b px-5 py-5 sm:px-7">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          <div className="border-b px-4 py-3 sm:px-4">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
-                <h2 className="text-xl font-bold">Existing Quizzes</h2>
+                <h2 className="text-lg font-bold">Existing Quizzes</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Review and manage quizzes belonging to this course.
                 </p>
@@ -811,15 +802,15 @@ export default function InstructorQuizManagementPage() {
             </div>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-4 sm:p-5">
             {loadingQuizzes || loadingModules ? (
-              <div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground">
+              <div className="flex items-center justify-center gap-3 py-8 text-sm text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin" />
                 Loading quizzes...
               </div>
             ) : courseQuizzes.length === 0 ? (
-              <div className="rounded-xl border border-dashed px-5 py-12 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <div className="rounded-lg border border-dashed px-4 py-8 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                   <FileQuestion className="h-7 w-7" />
                 </div>
                 <h3 className="mt-4 font-semibold">No quizzes yet</h3>
@@ -837,11 +828,11 @@ export default function InstructorQuizManagementPage() {
                   return (
                     <article
                       key={quiz.id}
-                      className="rounded-2xl border p-4 transition hover:border-primary/30 sm:p-5"
+                      className="rounded-xl border p-4 transition hover:border-primary/30 sm:p-4"
                     >
                       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div className="flex min-w-0 items-start gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                             {quiz.is_ai_generated ? (
                               <Sparkles className="h-5 w-5" />
                             ) : (
@@ -884,7 +875,7 @@ export default function InstructorQuizManagementPage() {
                               onClick={() =>
                                 void handleApprovalChange(quiz.id, "approved")
                               }
-                              className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
+                              className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-2 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
                             >
                               {updatingQuizId === quiz.id ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -900,7 +891,7 @@ export default function InstructorQuizManagementPage() {
                               onClick={() =>
                                 void handleApprovalChange(quiz.id, "rejected")
                               }
-                              className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2.5 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
+                              className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-2 py-2.5 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
                             >
                               <X className="h-4 w-4" />
                               Reject
@@ -941,7 +932,7 @@ export default function InstructorQuizManagementPage() {
                             updatingQuizId === quiz.id
                           }
                           onClick={() => void handleDeleteQuiz(quiz.id)}
-                          className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2.5 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-2 py-2.5 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
                         >
                           {deletingQuizId === quiz.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -961,6 +952,6 @@ export default function InstructorQuizManagementPage() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

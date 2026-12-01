@@ -22,32 +22,32 @@ export default function CourseFilters({
   return (
     <section
       aria-label="Course filters"
-      className="rounded-2xl border border-border bg-card p-5 shadow-sm"
+      className="rounded-xl border border-border bg-card p-3 sm:p-4"
     >
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal size={19} className="text-primary" />
-          <h2 className="font-bold">Find your course</h2>
+          <SlidersHorizontal size={16} className="text-primary" />
+          <h2 className="text-sm font-semibold">Find your course</h2>
         </div>
 
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
         >
           <RotateCcw size={15} />
           Reset filters
         </button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="space-y-2">
-          <label htmlFor="course-search" className="text-sm font-medium">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="min-w-0 space-y-1.5">
+          <label htmlFor="course-search" className="text-xs font-medium">
             Search courses
           </label>
 
-          <div className="flex h-11 items-center gap-2 rounded-xl border border-border bg-background px-3 transition-colors focus-within:border-primary">
-            <Search size={18} className="shrink-0 text-muted-foreground" />
+          <div className="flex h-10 min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 transition-colors focus-within:border-primary">
+            <Search size={16} className="shrink-0 text-muted-foreground" />
 
             <input
               id="course-search"
@@ -60,8 +60,8 @@ export default function CourseFilters({
           </div>
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="course-category" className="text-sm font-medium">
+        <div className="min-w-0 space-y-1.5">
+          <label htmlFor="course-category" className="text-xs font-medium">
             Category
           </label>
 
@@ -71,12 +71,12 @@ export default function CourseFilters({
             placeholder="e.g. Programming"
             value={category}
             onChange={(event) => onCategoryChange(event.target.value)}
-            className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
           />
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="course-difficulty" className="text-sm font-medium">
+        <div className="min-w-0 space-y-1.5">
+          <label htmlFor="course-difficulty" className="text-xs font-medium">
             Difficulty level
           </label>
 
@@ -84,7 +84,7 @@ export default function CourseFilters({
             id="course-difficulty"
             value={difficulty}
             onChange={(event) => onDifficultyChange(event.target.value)}
-            className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
           >
             <option value="">All difficulty levels</option>
             <option value="beginner">Beginner</option>

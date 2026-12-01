@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import {
   BookOpen,
   Plus,
-  ArrowLeft,
   FileText,
   ClipboardList,
   Clock3,
@@ -96,26 +95,18 @@ export default function InstructorCoursesPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-[#f8f7fc] px-4 py-8 text-foreground sm:px-6 lg:py-12">
-      <div className="mx-auto max-w-6xl">
+    <main className="w-full py-1 text-foreground">
+      <div className="mx-auto w-full max-w-6xl">
         {/* Page Header */}
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <Link
-              to="/dashboard"
-              className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-primary"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
-            </Link>
-
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <GraduationCap className="h-6 w-6" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <GraduationCap className="h-5 w-5" />
               </div>
 
               <div>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
                   My Courses
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -127,7 +118,7 @@ export default function InstructorCoursesPage() {
 
           <Link
             to="/instructor/courses/new"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition hover:opacity-90"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition hover:opacity-90"
           >
             <Plus className="h-4 w-4" />
             Create New Course
@@ -136,29 +127,29 @@ export default function InstructorCoursesPage() {
 
         {/* Course Statistics */}
         {!loading && !error && (
-          <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border bg-card p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">Total Courses</p>
                 <BookOpen className="h-5 w-5 text-primary" />
               </div>
-              <p className="mt-3 text-3xl font-bold">{courses.length}</p>
+              <p className="mt-2 text-2xl font-bold">{courses.length}</p>
             </div>
 
-            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="rounded-xl border bg-card p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">Approved</p>
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
               </div>
-              <p className="mt-3 text-3xl font-bold">{approvedCount}</p>
+              <p className="mt-2 text-2xl font-bold">{approvedCount}</p>
             </div>
 
-            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="rounded-xl border bg-card p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">Pending Review</p>
                 <Clock3 className="h-5 w-5 text-amber-600" />
               </div>
-              <p className="mt-3 text-3xl font-bold">{pendingCount}</p>
+              <p className="mt-2 text-2xl font-bold">{pendingCount}</p>
             </div>
           </section>
         )}
@@ -179,7 +170,7 @@ export default function InstructorCoursesPage() {
 
         {/* Loading State */}
         {loading && (
-          <div className="mt-8 flex min-h-56 flex-col items-center justify-center rounded-2xl border bg-card">
+          <div className="mt-6 flex min-h-44 flex-col items-center justify-center rounded-2xl border bg-card">
             <RefreshCw className="h-7 w-7 animate-spin text-primary" />
             <p className="mt-4 text-sm text-muted-foreground">
               Loading your courses...
@@ -189,7 +180,7 @@ export default function InstructorCoursesPage() {
 
         {/* Empty State */}
         {!loading && !error && courses.length === 0 && (
-          <section className="mt-8 flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed bg-card px-6 text-center">
+          <section className="mt-6 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed bg-card px-6 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-8 w-8" />
             </div>
@@ -203,7 +194,7 @@ export default function InstructorCoursesPage() {
 
             <Link
               to="/instructor/courses/new"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               <Plus className="h-4 w-4" />
               Create Your First Course
@@ -213,10 +204,10 @@ export default function InstructorCoursesPage() {
 
         {/* Course List */}
         {!loading && !error && courses.length > 0 && (
-          <section className="mt-8">
+          <section className="mt-6">
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Your Course Library</h2>
+                <h2 className="text-base font-bold">Your Course Library</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Manage your courses and their learning content.
                 </p>
@@ -231,16 +222,16 @@ export default function InstructorCoursesPage() {
                 return (
                   <article
                     key={course.id}
-                    className="rounded-2xl border bg-card p-5 shadow-sm transition hover:border-primary/30 hover:shadow-md sm:p-6"
+                    className="rounded-xl border bg-card p-4 shadow-sm transition hover:border-primary/30 hover:shadow-md sm:p-6"
                   >
                     <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                       <div className="flex min-w-0 items-start gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                          <BookOpen className="h-6 w-6" />
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <BookOpen className="h-5 w-5" />
                         </div>
 
                         <div className="min-w-0">
-                          <h3 className="break-words text-lg font-bold">
+                          <h3 className="break-words text-base font-bold">
                             {course.title}
                           </h3>
 
@@ -283,7 +274,7 @@ export default function InstructorCoursesPage() {
                     </div>
 
                     {course.status === "pending" && (
-                      <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+                      <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
                         <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                         <p className="text-sm leading-6 text-muted-foreground">
                           Your course is waiting for admin approval. Content
@@ -293,7 +284,7 @@ export default function InstructorCoursesPage() {
                     )}
 
                     {course.status === "rejected" && (
-                      <div className="mt-5 flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4">
+                      <div className="mt-3 flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4">
                         <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
                         <p className="text-sm leading-6 text-destructive">
                           Your course was rejected. Please contact the admin.
@@ -305,7 +296,7 @@ export default function InstructorCoursesPage() {
               })}
             </div>
 
-            <div className="mt-5 text-right text-sm text-muted-foreground">
+            <div className="mt-4 text-right text-sm text-muted-foreground">
               {rejectedCount} rejected course{rejectedCount === 1 ? "" : "s"}
             </div>
           </section>

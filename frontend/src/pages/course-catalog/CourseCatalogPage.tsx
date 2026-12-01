@@ -42,6 +42,49 @@ export default function CourseCatalogPage() {
   const [enrollingId, setEnrollingId] = useState("");
   const [enrollMessage, setEnrollMessage] = useState("");
   const [enrollSuccess, setEnrollSuccess] = useState(false);
+  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+
+  // Read the signed-in student's enrollments so purchased courses show
+  // "View Course" instead of another payment/enrollment action.
+  useEffect(() => {
+    let active = true;
+
+    async function fetchMyEnrollments() {
+      if (!user?.roles?.includes("student")) {
+        setEnrolledCourseIds([]);
+        return;
+      }
+
+      try {
+        const response = await api.get("/courses/enrollments/me");
+        const enrollments = response.data?.enrollments;
+
+        if (!Array.isArray(enrollments)) {
+          throw new Error("Unexpected enrollment response.");
+        }
+
+        if (active) {
+          setEnrolledCourseIds(
+            enrollments
+              .map((enrollment: { course_id?: string }) => enrollment.course_id)
+              .filter(
+                (courseId: unknown): courseId is string =>
+                  typeof courseId === "string",
+              ),
+          );
+        }
+      } catch (error) {
+        console.error("Failed to load enrolled course IDs:", error);
+        if (active) setEnrolledCourseIds([]);
+      }
+    }
+
+    void fetchMyEnrollments();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     let active = true;
@@ -102,6 +145,10 @@ export default function CourseCatalogPage() {
       return;
     }
 
+    if (enrolledCourseIds.includes(courseId)) {
+      return;
+    }
+
     const course = courses.find((item) => item.id === courseId);
 
     if (!course) return;
@@ -129,6 +176,9 @@ export default function CourseCatalogPage() {
       // Free courses can be enrolled directly.
       const response = await api.post(`/courses/${courseId}/enroll`);
 
+      setEnrolledCourseIds((previous) =>
+        previous.includes(courseId) ? previous : [...previous, courseId],
+      );
       setEnrollSuccess(true);
       setEnrollMessage(response.data?.message || "Enrollment successful.");
     } catch (error) {
@@ -227,6 +277,7 @@ export default function CourseCatalogPage() {
             <CourseGrid
               courses={courses}
               enrollingId={enrollingId}
+              enrolledCourseIds={enrolledCourseIds}
               onEnroll={(courseId) => void handleEnroll(courseId)}
             />
           )}

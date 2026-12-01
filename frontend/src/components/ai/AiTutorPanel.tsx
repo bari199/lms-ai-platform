@@ -1,8 +1,10 @@
 import { useState } from "react";
 import {
+  AlertCircle,
   Bot,
   BookOpen,
   GraduationCap,
+  Loader2,
   Send,
   Sparkles,
   User,
@@ -12,6 +14,19 @@ import {
   type ExplanationMode,
   type AiSource,
 } from "@/services/ai.service";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 interface ChatMessage {
   id: string;
@@ -116,58 +131,66 @@ export default function AiTutorPanel({ courseId }: AiTutorPanelProps) {
   }
 
   return (
-    <section className="flex h-[680px] min-h-[520px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-gradient-to-r from-primary/[0.08] to-transparent px-4 py-4 sm:px-5">
-        <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-primary p-2.5 text-primary-foreground shadow-sm shadow-primary/20">
+    <Card className="flex h-[min(720px,calc(100dvh-180px))] min-h-[480px] max-h-[760px] min-w-0 flex-col overflow-hidden rounded-xl">
+      {/* Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-gradient-to-r from-primary/[0.08] to-transparent px-3.5 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <Bot className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-bold tracking-tight">AI Learning Tutor</h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+              <h2 className="text-sm font-semibold tracking-tight">
+                AI Learning Tutor
+              </h2>
+              <Badge
+                variant="secondary"
+                className="gap-1 px-2 py-0 text-[10px] font-semibold text-primary"
+              >
                 <Sparkles className="h-3 w-3" />
                 AI assistant
-              </span>
+              </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Ask questions about this course
             </p>
           </div>
         </div>
 
-        <label className="flex items-center gap-2">
-          <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
-            Explanation level
-          </span>
-          <select
-            value={mode}
-            onChange={(event) =>
-              void handleModeChange(event.target.value as ExplanationMode)
-            }
-            disabled={loading}
+        <Select
+          value={mode}
+          onValueChange={(value) =>
+            void handleModeChange(value as ExplanationMode)
+          }
+          disabled={loading}
+        >
+          <SelectTrigger
             aria-label="Explanation difficulty"
-            className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-9 w-full text-xs sm:w-[170px]"
           >
+            <SelectValue placeholder="Explanation level" />
+          </SelectTrigger>
+          <SelectContent>
             {modes.map((item) => (
-              <option key={item.value} value={item.value}>
+              <SelectItem key={item.value} value={item.value}>
                 {item.label} explanation
-              </option>
+              </SelectItem>
             ))}
-          </select>
-        </label>
+          </SelectContent>
+        </Select>
       </header>
 
-      <div className="flex-1 space-y-5 overflow-y-auto bg-muted/[0.16] p-4 sm:p-5">
+      {/* Messages */}
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/20 p-3 sm:p-4">
         {messages.length === 0 && (
           <div className="flex min-h-full flex-col items-center justify-center px-4 py-8 text-center">
-            <div className="mb-5 rounded-3xl border border-primary/15 bg-primary/10 p-5 text-primary">
-              <GraduationCap className="h-9 w-9" />
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
+              <GraduationCap className="h-8 w-8" />
             </div>
-            <h3 className="text-lg font-bold tracking-tight">
+            <h3 className="text-base font-semibold tracking-tight">
               Your personal AI tutor
             </h3>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
               Ask anything about your course lectures. I'll explain concepts
               using your course materials and provide source references.
             </p>
@@ -177,12 +200,13 @@ export default function AiTutorPanel({ courseId }: AiTutorPanelProps) {
                 "Summarize a topic",
                 "Help me understand",
               ].map((item) => (
-                <span
+                <Badge
                   key={item}
-                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground"
+                  variant="outline"
+                  className="bg-card px-3 py-1 text-xs font-normal text-muted-foreground"
                 >
                   {item}
-                </span>
+                </Badge>
               ))}
             </div>
           </div>
@@ -191,44 +215,48 @@ export default function AiTutorPanel({ courseId }: AiTutorPanelProps) {
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`flex items-end gap-2.5 sm:gap-3 ${
+            className={`flex items-end gap-2.5 ${
               message.sender === "user" ? "flex-row-reverse" : ""
             }`}
           >
-            <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                message.sender === "ai"
-                  ? "bg-primary/10 text-primary"
-                  : "bg-muted-foreground/15 text-foreground"
-              }`}
-            >
-              {message.sender === "ai" ? (
-                <Bot className="h-4 w-4" />
-              ) : (
-                <User className="h-4 w-4" />
-              )}
-            </div>
+            <Avatar className="h-8 w-8 shrink-0">
+              <AvatarFallback
+                className={
+                  message.sender === "ai"
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-foreground"
+                }
+              >
+                {message.sender === "ai" ? (
+                  <Bot className="h-4 w-4" />
+                ) : (
+                  <User className="h-4 w-4" />
+                )}
+              </AvatarFallback>
+            </Avatar>
 
             <div
-              className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm sm:max-w-[82%] ${
+              className={`max-w-[92%] sm:max-w-[88%] rounded-xl px-3.5 py-3 text-sm leading-6 shadow-sm ${
                 message.sender === "user"
-                  ? "rounded-br-md bg-primary text-primary-foreground"
-                  : "rounded-bl-md border border-border bg-card text-foreground"
+                  ? "rounded-br-sm bg-primary text-primary-foreground"
+                  : "rounded-bl-sm border bg-card text-foreground"
               }`}
             >
-              <p className="whitespace-pre-wrap">{message.content}</p>
+              <p className="whitespace-pre-wrap break-words">
+                {message.content}
+              </p>
 
               {message.sources && message.sources.length > 0 && (
-                <div className="mt-4 space-y-2 border-t border-border/60 pt-3">
-                  <p className="flex items-center gap-2 text-xs font-bold">
-                    <BookOpen className="h-3.5 w-3.5" />
+                <div className="mt-4 space-y-2 border-t pt-3">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold">
+                    <BookOpen className="h-3.5 w-3.5 text-primary" />
                     Course sources
                   </p>
 
                   {message.sources.map((source, index) => (
                     <div
                       key={`${source.lecture_id}-${index}`}
-                      className="rounded-xl border border-border bg-muted/40 p-3 text-foreground"
+                      className="rounded-lg border bg-muted/40 p-3 text-foreground"
                     >
                       <p className="text-xs font-semibold">
                         [{source.citation}] {source.lecture_title}
@@ -245,11 +273,13 @@ export default function AiTutorPanel({ courseId }: AiTutorPanelProps) {
         ))}
 
         {loading && (
-          <div className="flex items-end gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Bot className="h-4 w-4" />
-            </div>
-            <div className="rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm">
+          <div className="flex items-end gap-2.5">
+            <Avatar className="h-8 w-8 shrink-0">
+              <AvatarFallback className="bg-primary/10 text-primary">
+                <Bot className="h-4 w-4" />
+              </AvatarFallback>
+            </Avatar>
+            <div className="rounded-2xl rounded-bl-sm border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm">
               <span className="inline-flex items-center gap-2">
                 <span className="flex gap-1">
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]" />
@@ -263,21 +293,17 @@ export default function AiTutorPanel({ courseId }: AiTutorPanelProps) {
         )}
 
         {error && (
-          <p
-            role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
-          >
-            {error}
-          </p>
+          <Alert variant="destructive" role="alert">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
       </div>
 
-      <form
-        onSubmit={handleSend}
-        className="border-t border-border bg-card p-3 sm:p-4"
-      >
-        <div className="flex items-end gap-2 rounded-2xl border border-border bg-background p-2 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
-          <textarea
+      {/* Composer */}
+      <form onSubmit={handleSend} className="shrink-0 border-t bg-card p-3">
+        <div className="flex items-end gap-2 rounded-xl border bg-background p-2 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
+          <Textarea
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
@@ -290,23 +316,28 @@ export default function AiTutorPanel({ courseId }: AiTutorPanelProps) {
             rows={2}
             maxLength={4000}
             disabled={loading}
-            className="max-h-32 min-h-12 flex-1 resize-y bg-transparent px-2 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+            className="max-h-28 min-h-11 flex-1 resize-y border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
           />
 
-          <button
+          <Button
             type="submit"
+            size="icon"
             disabled={loading || !input.trim()}
             aria-label="Send message"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-9 w-9 shrink-0 rounded-lg"
           >
-            <Send className="h-4 w-4" />
-          </button>
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+          </Button>
         </div>
         <p className="mt-2 flex justify-between gap-3 px-1 text-[11px] text-muted-foreground">
           <span>Enter to send · Shift + Enter for a new line</span>
           <span>{input.length}/4000</span>
         </p>
       </form>
-    </section>
+    </Card>
   );
 }

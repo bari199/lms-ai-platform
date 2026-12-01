@@ -177,21 +177,21 @@ export default function CreateCoursePage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
+    <div className="w-full py-1">
+      <div className="mx-auto w-full max-w-3xl">
         <Link
           to="/instructor/courses"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to My Courses
         </Link>
 
-        <div className="mb-8">
-          <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <BookOpen className="h-6 w-6" />
+        <div className="mb-5">
+          <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <BookOpen className="h-5 w-5" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Create a New Course
           </h1>
           <p className="mt-2 text-muted-foreground">
@@ -201,9 +201,9 @@ export default function CreateCoursePage() {
 
         <form
           onSubmit={handleSubmit}
-          className="overflow-hidden rounded-2xl border bg-card shadow-sm"
+          className="overflow-hidden rounded-xl border bg-card shadow-sm"
         >
-          <div className="space-y-7 p-5 sm:p-8">
+          <div className="space-y-5 p-4 sm:p-6">
             {error && (
               <div
                 role="alert"
@@ -222,7 +222,7 @@ export default function CreateCoursePage() {
               </div>
             )}
 
-            <section className="space-y-5">
+            <section className="space-y-4">
               <div>
                 <h2 className="text-lg font-semibold">Course Information</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -240,7 +240,7 @@ export default function CreateCoursePage() {
                   onChange={(event) => setTitle(event.target.value)}
                   placeholder="e.g. Complete React Developer Course"
                   required
-                  className="h-12 w-full rounded-xl border bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="h-10 w-full rounded-lg border bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 />
               </div>
 
@@ -257,8 +257,8 @@ export default function CreateCoursePage() {
                   onChange={(event) => setDescription(event.target.value)}
                   placeholder="Describe what students will learn..."
                   required
-                  rows={5}
-                  className="w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  rows={4}
+                  className="w-full resize-y rounded-lg border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 />
               </div>
 
@@ -276,7 +276,7 @@ export default function CreateCoursePage() {
                     onChange={(event) => setCategory(event.target.value)}
                     placeholder="e.g. Web Development"
                     required
-                    className="h-12 w-full rounded-xl border bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    className="h-10 w-full rounded-lg border bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                   />
                 </div>
 
@@ -291,7 +291,7 @@ export default function CreateCoursePage() {
                     id="course-difficulty"
                     value={difficulty}
                     onChange={(event) => setDifficulty(event.target.value)}
-                    className="h-12 w-full rounded-xl border bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    className="h-10 w-full rounded-lg border bg-background px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                   >
                     <option value="beginner">Beginner</option>
                     <option value="intermediate">Intermediate</option>
@@ -303,7 +303,7 @@ export default function CreateCoursePage() {
 
             <div className="border-t" />
 
-            <section className="space-y-5">
+            <section className="space-y-4">
               <div>
                 <h2 className="text-lg font-semibold">Pricing</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -325,7 +325,7 @@ export default function CreateCoursePage() {
                     value={price}
                     onChange={(event) => setPrice(event.target.value)}
                     required
-                    className="h-12 w-full rounded-xl border bg-background pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    className="h-10 w-full rounded-lg border bg-background pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                   />
                 </div>
               </div>
@@ -333,7 +333,7 @@ export default function CreateCoursePage() {
 
             <div className="border-t" />
 
-            <section className="space-y-5">
+            <section className="space-y-4">
               <div>
                 <h2 className="text-lg font-semibold">Course Thumbnail</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -343,9 +343,9 @@ export default function CreateCoursePage() {
 
               <label
                 htmlFor="course-thumbnail"
-                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-muted/20 px-5 py-10 text-center transition hover:border-primary/50 hover:bg-primary/5"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 px-5 py-7 text-center transition hover:border-primary/50 hover:bg-primary/5"
               >
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   {thumbnail ? (
                     <ImagePlus className="h-6 w-6" />
                   ) : (
@@ -369,17 +369,17 @@ export default function CreateCoursePage() {
             </section>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t bg-muted/20 px-5 py-5 sm:flex-row sm:justify-end sm:px-8">
+          <div className="flex flex-col-reverse gap-2 border-t bg-muted/20 px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
             <Link
               to="/instructor/courses"
-              className="inline-flex h-11 items-center justify-center rounded-xl border px-5 text-sm font-semibold transition hover:bg-muted"
+              className="inline-flex h-10 items-center justify-center rounded-xl border px-5 text-sm font-semibold transition hover:bg-muted"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading ? "Creating Course..." : "Create Course"}

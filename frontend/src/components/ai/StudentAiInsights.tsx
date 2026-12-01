@@ -90,14 +90,14 @@ export default function StudentAiInsights() {
   }, []);
 
   return (
-    <section className="mt-8 space-y-6">
+    <section className="mt-6 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             Personalized learning
           </div>
-          <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
+          <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight sm:text-xl">
             <Brain className="h-6 w-6 text-primary" />
             AI Learning Insights
           </h2>
@@ -107,8 +107,8 @@ export default function StudentAiInsights() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-6">
+      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm">
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 sm:px-5">
           <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
             <Activity className="h-5 w-5" />
           </div>
@@ -120,15 +120,15 @@ export default function StudentAiInsights() {
           </div>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-5">
           {loadingMastery ? (
             <div className="flex items-center gap-3 py-8 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
               Loading mastery data...
             </div>
           ) : mastery ? (
-            <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-5">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-primary/15 bg-primary/[0.06] p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-medium text-muted-foreground">
@@ -136,7 +136,7 @@ export default function StudentAiInsights() {
                     </p>
                     <TrendingUp className="h-4 w-4 text-primary" />
                   </div>
-                  <p className="mt-2 text-3xl font-bold tracking-tight">
+                  <p className="mt-2 text-2xl font-bold tracking-tight">
                     {mastery.overall_mastery_score}%
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export default function StudentAiInsights() {
                     </p>
                     <CheckCircle2 className="h-4 w-4 text-primary" />
                   </div>
-                  <p className="mt-2 text-3xl font-bold tracking-tight">
+                  <p className="mt-2 text-2xl font-bold tracking-tight">
                     {mastery.total_attempts}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -263,8 +263,8 @@ export default function StudentAiInsights() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-r from-primary/[0.08] to-transparent px-5 py-5 sm:px-6">
+      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-r from-primary/[0.08] to-transparent px-4 py-4 sm:px-5">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-primary p-2.5 text-primary-foreground shadow-sm shadow-primary/20">
               <CalendarDays className="h-5 w-5" />
@@ -291,7 +291,7 @@ export default function StudentAiInsights() {
           </button>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-5">
           {error && (
             <p
               role="alert"
@@ -303,7 +303,7 @@ export default function StudentAiInsights() {
 
           {plan ? (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-primary/15 bg-primary/[0.06] p-4 sm:p-5">
+              <div className="rounded-xl border border-primary/15 bg-primary/[0.06] p-4">
                 <div className="mb-2 flex items-center gap-2 text-sm font-bold text-primary">
                   <Target className="h-4 w-4" />
                   Your weekly goal

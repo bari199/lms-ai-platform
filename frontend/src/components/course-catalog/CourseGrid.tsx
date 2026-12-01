@@ -4,12 +4,14 @@ import CourseCard from "./CourseCard";
 interface CourseGridProps {
   courses: Course[];
   enrollingId: string;
+  enrolledCourseIds: string[];
   onEnroll: (courseId: string) => void;
 }
 
 export default function CourseGrid({
   courses,
   enrollingId,
+  enrolledCourseIds,
   onEnroll,
 }: CourseGridProps) {
   return (
@@ -20,6 +22,7 @@ export default function CourseGrid({
           key={course.id}
           course={course}
           enrolling={enrollingId === course.id}
+          enrolled={enrolledCourseIds.includes(course.id)}
           onEnroll={onEnroll}
         />
       ))}

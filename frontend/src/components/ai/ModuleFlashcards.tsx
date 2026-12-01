@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AlertCircle,
   Layers,
   ClipboardList,
   Sparkles,
@@ -12,6 +13,19 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { aiService } from "@/services/ai.service";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface Module {
   id: string;
@@ -103,24 +117,27 @@ export default function ModuleFlashcards({ modules }: ModuleFlashcardsProps) {
   };
 
   return (
-    <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <Card className="mt-4 overflow-hidden rounded-xl">
       {/* Header */}
-      <div className="border-b border-border bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-transparent px-5 py-5 sm:px-6">
+      <CardHeader className="border-b bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-transparent p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="rounded-2xl bg-primary p-3 text-primary-foreground shadow-sm">
-            <Layers className="h-6 w-6" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+            <Layers className="h-5 w-5" />
           </div>
 
           <div>
-            <div className="mb-1 flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-bold tracking-tight">
+            <div className="mb-0.5 flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-semibold tracking-tight">
                 AI Flashcards
               </h3>
 
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+              <Badge
+                variant="secondary"
+                className="gap-1 px-2 py-0 text-[10px] font-semibold text-primary"
+              >
                 <Sparkles className="h-3 w-3" />
                 AI powered
-              </span>
+              </Badge>
             </div>
 
             <p className="text-sm leading-6 text-muted-foreground">
@@ -128,64 +145,74 @@ export default function ModuleFlashcards({ modules }: ModuleFlashcardsProps) {
             </p>
           </div>
         </div>
-      </div>
+      </CardHeader>
 
-      <div className="p-5 sm:p-6">
+      <CardContent className="p-4 sm:p-5">
         {/* Controls */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="flashcard-module"
               className="flex items-center gap-2 text-sm font-semibold"
             >
               <ClipboardList className="h-4 w-4 text-primary" />
               Select module
-            </label>
+            </Label>
 
-            <select
-              id="flashcard-module"
+            <Select
               value={moduleId}
-              onChange={(event) => setModuleId(event.target.value)}
+              onValueChange={(value) => {
+                if (value !== null) setModuleId(value);
+              }}
               disabled={loading || modules.length === 0}
-              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60"
             >
-              {modules.map((module) => (
-                <option key={module.id} value={module.id}>
-                  {module.title}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="flashcard-module" className="h-10 w-full">
+                <SelectValue placeholder="Choose a module" />
+              </SelectTrigger>
+              <SelectContent>
+                {modules.map((module) => (
+                  <SelectItem key={module.id} value={module.id}>
+                    {module.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="flashcard-count"
               className="flex items-center gap-2 text-sm font-semibold"
             >
               <Layers className="h-4 w-4 text-primary" />
               Number of cards
-            </label>
+            </Label>
 
-            <select
-              id="flashcard-count"
+            <Select
               value={cardCount}
-              onChange={(event) => setCardCount(event.target.value)}
+              onValueChange={(value) => {
+                if (value !== null) setCardCount(value);
+              }}
               disabled={loading}
-              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60"
             >
-              {[5, 6, 7, 8, 9, 10].map((count) => (
-                <option key={count} value={count}>
-                  {count} Cards
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="flashcard-count" className="h-10 w-full">
+                <SelectValue placeholder="Select count" />
+              </SelectTrigger>
+              <SelectContent>
+                {[5, 6, 7, 8, 9, 10].map((count) => (
+                  <SelectItem key={count} value={String(count)}>
+                    {count} Cards
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={generateFlashcards}
           disabled={loading || modules.length === 0}
-          className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-5 w-full"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -194,27 +221,25 @@ export default function ModuleFlashcards({ modules }: ModuleFlashcardsProps) {
           )}
 
           {loading ? "Generating Flashcards..." : "Generate Flashcards"}
-        </button>
+        </Button>
 
         {error && (
-          <p
-            role="alert"
-            className="mt-4 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
-          >
-            {error}
-          </p>
+          <Alert variant="destructive" role="alert" className="mt-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         {modules.length === 0 && (
-          <p className="mt-4 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-xl border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
             No modules are available.
           </p>
         )}
 
         {/* Flashcard Viewer */}
         {currentCard && (
-          <div className="mt-6 rounded-2xl border border-border bg-muted/20 p-4 sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-6 rounded-xl border bg-muted/20 p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-semibold">
                 Module:{" "}
                 <span className="text-primary">
@@ -223,78 +248,84 @@ export default function ModuleFlashcards({ modules }: ModuleFlashcardsProps) {
                 </span>
               </p>
 
-              <span className="text-sm font-medium text-muted-foreground">
+              <Badge variant="outline" className="font-medium">
                 Card {currentIndex + 1} of {flashcards.length}
-              </span>
+              </Badge>
             </div>
 
             {/* Progress */}
-            <div className="mb-6 h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{
-                  width: `${((currentIndex + 1) / flashcards.length) * 100}%`,
-                }}
-              />
-            </div>
+            <Progress
+              value={((currentIndex + 1) / flashcards.length) * 100}
+              className="mb-6 h-2"
+            />
 
             {/* Card */}
-            <div className="flex min-h-[250px] flex-col items-center justify-center rounded-2xl border-2 border-primary/20 bg-card p-6 text-center shadow-sm sm:p-10">
-              <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+            <div
+              className={`flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 bg-card p-6 text-center shadow-sm transition-colors sm:p-10 ${
+                showAnswer
+                  ? "border-emerald-500/30 bg-emerald-500/[0.03]"
+                  : "border-primary/20"
+              }`}
+            >
+              <Badge
+                variant="secondary"
+                className={`mb-4 gap-2 px-3 py-1 text-xs font-semibold ${
+                  showAnswer ? "text-emerald-600" : "text-primary"
+                }`}
+              >
                 {showAnswer ? (
                   <CheckCircle2 className="h-4 w-4" />
                 ) : (
                   <HelpCircle className="h-4 w-4" />
                 )}
                 {showAnswer ? "Answer" : "Question"}
-              </span>
+              </Badge>
 
-              <p className="max-w-2xl text-xl font-semibold leading-relaxed sm:text-2xl">
+              <p className="max-w-2xl break-words text-lg font-semibold leading-relaxed sm:text-xl">
                 {showAnswer ? currentCard.answer : currentCard.question}
               </p>
             </div>
 
             {/* Reveal Answer */}
-            <button
-              onClick={flipCard}
-              className="mx-auto mt-5 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
-            >
-              {showAnswer ? (
-                <>
-                  <RotateCcw className="h-4 w-4" />
-                  Show Question
-                </>
-              ) : (
-                <>
-                  <Eye className="h-4 w-4" />
-                  Show Answer
-                </>
-              )}
-            </button>
+            <div className="mt-5 flex justify-center">
+              <Button onClick={flipCard} className="min-w-40">
+                {showAnswer ? (
+                  <>
+                    <RotateCcw className="h-4 w-4" />
+                    Show Question
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    Show Answer
+                  </>
+                )}
+              </Button>
+            </div>
 
             {/* Navigation */}
-            <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-5">
-              <button
+            <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4">
+              <Button
+                variant="outline"
                 onClick={goToPrevious}
                 disabled={currentIndex === 0}
-                className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
                 onClick={goToNext}
                 disabled={currentIndex === flashcards.length - 1}
-                className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           </div>
         )}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }

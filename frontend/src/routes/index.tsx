@@ -2,23 +2,41 @@ import { createBrowserRouter } from "react-router";
 import App from "../App";
 import MainLayout from "../layouts/MainLayout";
 
+// Public pages
 import CourseCatalogPage from "../pages/course-catalog/CourseCatalogPage";
+
+// Dashboard pages
 import DashboardPage from "../pages/dashboard/DashboardPage";
+import DashboardLayout from "../layouts/DashboardLayout";
+import MyCoursesPage from "../pages/dashboard/MyCoursesPage";
+
+// Authentication pages
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
+
+// Instructor pages
 import CreateCoursePage from "../pages/instructor/CreateCoursePage";
-import AdminCoursesPage from "../pages/admin-panel/AdminCoursesPage";
-import MyCoursesPage from "../pages/dashboard/MyCoursesPage";
-import LectureLearningPage from "../pages/course-learning/LectureLearningPage";
-import CourseContentManagerPage from "../pages/instructor/CourseContentManagerPage";
 import InstructorCoursesPage from "../pages/instructor/InstructorCoursesPage";
+import CourseContentManagerPage from "../pages/instructor/CourseContentManagerPage";
 import AssignmentManagementPage from "../pages/instructor/AssignmentManagementPage";
 import InstructorQuizManagementPage from "../pages/instructor/InstructorQuizManagementPage";
+
+// Admin pages
+import AdminCoursesPage from "../pages/admin-panel/AdminCoursesPage";
+
+// Learning page
+import LectureLearningPage from "../pages/course-learning/LectureLearningPage";
+
+// Quiz pages
 import QuizAttemptPage from "../pages/quizzes/QuizAttemptPage";
 import QuizResultPage from "../pages/quizzes/QuizResultPage";
+
+// Payment pages
 import PaymentSuccessPage from "../pages/payments/PaymentSuccessPage";
 
 export const router = createBrowserRouter([
+  // Main application layout
+  // Navbar and Footer are rendered through MainLayout
   {
     element: <MainLayout />,
     children: [
@@ -31,33 +49,31 @@ export const router = createBrowserRouter([
         element: <CourseCatalogPage />,
       },
       {
-        path: "/dashboard",
-        element: <DashboardPage />,
+        element: <DashboardLayout />,
+        children: [
+          { path: "/dashboard", element: <DashboardPage /> },
+          { path: "/instructor/courses/new", element: <CreateCoursePage /> },
+          { path: "/instructor/courses", element: <InstructorCoursesPage /> },
+          {
+            path: "/instructor/courses/:id/assignments",
+            element: <AssignmentManagementPage />,
+          },
+          {
+            path: "/instructor/courses/:id/quizzes",
+            element: <InstructorQuizManagementPage />,
+          },
+          {
+            path: "/instructor/courses/:id/content",
+            element: <CourseContentManagerPage />,
+          },
+        ],
       },
       {
         path: "/my-courses",
         element: <MyCoursesPage />,
       },
-      {
-        path: "/instructor/courses/new",
-        element: <CreateCoursePage />,
-      },
-      {
-        path: "/instructor/courses",
-        element: <InstructorCoursesPage />,
-      },
-      {
-        path: "/instructor/courses/:id/assignments",
-        element: <AssignmentManagementPage />,
-      },
-      {
-        path: "/instructor/courses/:id/quizzes",
-        element: <InstructorQuizManagementPage />,
-      },
-      {
-        path: "/instructor/courses/:id/content",
-        element: <CourseContentManagerPage />,
-      },
+
+      // Quiz routes
       {
         path: "/quizzes/:id/attempt",
         element: <QuizAttemptPage />,
@@ -66,18 +82,29 @@ export const router = createBrowserRouter([
         path: "/quizzes/attempts/:attemptId/results",
         element: <QuizResultPage />,
       },
+
+      // Admin routes
       {
         path: "/admin/courses",
         element: <AdminCoursesPage />,
       },
+
+      // Payment routes
       {
         path: "/payment/success",
         element: <PaymentSuccessPage />,
       },
+
+      // Dedicated learning experience
+      // Now rendered inside MainLayout
+      {
+        path: "/courses/:id/learn",
+        element: <LectureLearningPage />,
+      },
     ],
   },
 
-  // Authentication pages remain outside the main layout.
+  // Authentication pages remain outside MainLayout
   {
     path: "/login",
     element: <LoginPage />,
@@ -85,11 +112,5 @@ export const router = createBrowserRouter([
   {
     path: "/register",
     element: <RegisterPage />,
-  },
-
-  // Dedicated learning experience.
-  {
-    path: "/courses/:id/learn",
-    element: <LectureLearningPage />,
   },
 ]);

@@ -1,6 +1,8 @@
 import { Worker } from "bullmq";
 import { createQueueRedisConnection } from "../config/redis.js";
+import { pool } from "../config/db.js";
 import { getLectureVideoUrl } from "../modules/courses/courses.storage.js";
+import { indexCourseTranscripts } from "../modules/ai/ai.service.js";
 
 type TranscriptionJobData = {
   lectureId: string;
@@ -33,9 +35,10 @@ export const transcriptionWorker = new Worker<TranscriptionJobData>(
       throw new Error("AI_CONFIGURATION_MISSING");
     }
 
-    // Generate a fresh signed URL for every retry.
+    // 1. Generate a fresh signed URL for every retry.
     const videoUrl = await getLectureVideoUrl(videoKey);
 
+    // 2. Request transcription from AI Service.
     const response = await fetch(
       new URL(
         `/internal/lectures/${encodeURIComponent(lectureId)}/transcribe`,
@@ -72,22 +75,68 @@ export const transcriptionWorker = new Worker<TranscriptionJobData>(
 
     console.log(`Lecture transcription completed: ${lectureId}`);
 
+    // 3. Get the course and instructor associated with this lecture.
+    const lectureResult = await pool.query<{
+      course_id: string;
+      instructor_id: string;
+    }>(
+      `
+        SELECT
+          m.course_id,
+          c.instructor_id
+        FROM lectures l
+        JOIN modules m ON m.id = l.module_id
+        JOIN courses c ON c.id = m.course_id
+        WHERE l.id = $1
+      `,
+      [lectureId],
+    );
+
+    const lecture = lectureResult.rows[0];
+
+    if (!lecture) {
+      throw new Error("LECTURE_OR_COURSE_NOT_FOUND");
+    }
+
+    // 4. Automatically index all course transcripts.
+    const indexingResult = await indexCourseTranscripts(
+      lecture.course_id,
+      lecture.instructor_id,
+    );
+
+    if (
+      indexingResult.status !== "indexed" ||
+      indexingResult.chunks_created < 1
+    ) {
+      throw new Error(`COURSE_INDEXING_INCOMPLETE: ${indexingResult.status}`);
+    }
+
+    console.log(`Course indexing completed: ${lecture.course_id}`, {
+      lecturesFound: indexingResult.lectures_found,
+      chunksCreated: indexingResult.chunks_created,
+    });
+
     return {
       lectureId,
-      status: data.status,
+      transcriptionStatus: data.status,
       transcriptLength: data.transcript.length,
+      courseId: lecture.course_id,
+      indexingStatus: indexingResult.status,
+      chunksCreated: indexingResult.chunks_created,
     };
   },
   {
     connection: createQueueRedisConnection(),
-    concurrency: 2,
+
+    // Prevent concurrent indexing jobs from racing within this worker.
+    concurrency: 1,
   },
 );
 
 transcriptionWorker.on("completed", (job) => {
-  console.log(`Transcription job completed: ${job.id}`);
+  console.log(`Transcription and indexing job completed: ${job.id}`);
 });
 
 transcriptionWorker.on("failed", (job, error) => {
-  console.error(`Transcription job failed: ${job?.id}`, error);
+  console.error(`Transcription or indexing job failed: ${job?.id}`, error);
 });

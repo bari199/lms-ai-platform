@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import axios from "axios";
 import {
-  ArrowLeft,
   ClipboardList,
   Clock3,
   FileText,
@@ -55,12 +54,12 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
+  "w-full rounded-lg border border-border bg-background px-2 py-2.5 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
 
 const labelClass = "mb-2 block text-sm font-semibold";
 
 const primaryButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function AssignmentManagementPage() {
   const { id: courseId } = useParams<{ id: string }>();
@@ -311,9 +310,9 @@ export default function AssignmentManagementPage() {
 
   if (!courseId) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center p-6">
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
         <p className="text-muted-foreground">Course ID is missing.</p>
-      </main>
+      </div>
     );
   }
 
@@ -322,22 +321,14 @@ export default function AssignmentManagementPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-muted/30 px-4 py-8 text-foreground sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <Link
-          to="/instructor/courses"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to My Courses
-        </Link>
-
+    <div className="w-full space-y-4 py-1 text-foreground">
+      <div className="w-full space-y-4">
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <ClipboardList className="h-6 w-6" />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-2xl">
               Assignment Management
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -346,7 +337,7 @@ export default function AssignmentManagementPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
+          <div className="flex items-center gap-2 rounded-lg border bg-card px-2 py-2.5 text-sm">
             <ClipboardCheck className="h-4 w-4 text-primary" />
             <span className="font-semibold">{assignments.length}</span>
             <span className="text-muted-foreground">Assignments</span>
@@ -356,7 +347,7 @@ export default function AssignmentManagementPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+            className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
           >
             <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>{error}</p>
@@ -366,7 +357,7 @@ export default function AssignmentManagementPage() {
         {message && (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-700 dark:text-green-400"
+            className="flex items-start gap-3 rounded-lg border border-green-500/30 bg-green-500/5 p-4 text-sm text-green-700 dark:text-green-400"
           >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <p>{message}</p>
@@ -374,49 +365,49 @@ export default function AssignmentManagementPage() {
         )}
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Total Assignments</p>
               <ClipboardList className="h-5 w-5 text-primary" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {assignments.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
                 Selected Assignment Submissions
               </p>
               <Users className="h-5 w-5 text-primary" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {selectedAssignmentId ? submissions.length : "—"}
             </p>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
                 Graded Submissions
               </p>
               <GraduationCap className="h-5 w-5 text-primary" />
             </div>
-            <p className="mt-3 text-3xl font-bold tabular-nums">
+            <p className="mt-3 text-2xl font-bold tabular-nums">
               {selectedAssignmentId ? gradedCount : "—"}
             </p>
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <div className="border-b px-5 py-5 sm:px-7">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          <div className="border-b px-4 py-3 sm:px-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Plus className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold">Create Assignment</h2>
+                <h2 className="text-lg font-bold">Create Assignment</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Set instructions, evaluation criteria, and deadline.
                 </p>
@@ -426,7 +417,7 @@ export default function AssignmentManagementPage() {
 
           <form
             onSubmit={handleCreateAssignment}
-            className="space-y-6 p-5 sm:p-7"
+            className="space-y-4 p-4 sm:p-5"
           >
             <div>
               <label htmlFor="assignment-title" className={labelClass}>
@@ -509,17 +500,17 @@ export default function AssignmentManagementPage() {
           </form>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <div className="border-b px-5 py-5 sm:px-7">
-            <h2 className="text-xl font-bold">Your Assignments</h2>
+        <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          <div className="border-b px-4 py-3 sm:px-4">
+            <h2 className="text-lg font-bold">Your Assignments</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Select an assignment to view its student submissions.
             </p>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-4 sm:p-5">
             {assignments.length === 0 ? (
-              <div className="rounded-xl border border-dashed px-5 py-12 text-center">
+              <div className="rounded-lg border border-dashed px-4 py-8 text-center">
                 <FileText className="mx-auto h-9 w-9 text-muted-foreground" />
                 <h3 className="mt-3 font-semibold">No assignments yet</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -531,7 +522,7 @@ export default function AssignmentManagementPage() {
                 {assignments.map((assignment) => (
                   <div
                     key={assignment.id}
-                    className={`flex flex-col justify-between gap-4 rounded-xl border p-4 transition sm:flex-row sm:items-center ${
+                    className={`flex flex-col justify-between gap-4 rounded-lg border p-4 transition sm:flex-row sm:items-center ${
                       selectedAssignmentId === assignment.id
                         ? "border-primary bg-primary/5"
                         : "hover:border-primary/30"
@@ -542,7 +533,7 @@ export default function AssignmentManagementPage() {
                       onClick={() => setSelectedAssignmentId(assignment.id)}
                       className="flex min-w-0 flex-1 items-start gap-3 text-left"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <FileText className="h-5 w-5" />
                       </div>
 
@@ -574,7 +565,7 @@ export default function AssignmentManagementPage() {
                         onClick={() =>
                           void handleDeleteAssignment(assignment.id)
                         }
-                        className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-3 py-2 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-3 py-2 text-sm font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
                       >
                         {deletingAssignmentId === assignment.id ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -594,11 +585,11 @@ export default function AssignmentManagementPage() {
         </section>
 
         {selectedAssignmentId && (
-          <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-            <div className="border-b px-5 py-5 sm:px-7">
+          <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div className="border-b px-4 py-3 sm:px-4">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-xl font-bold">Student Submissions</h2>
+                  <h2 className="text-lg font-bold">Student Submissions</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Review uploaded work and save grades with feedback.
                   </p>
@@ -611,16 +602,16 @@ export default function AssignmentManagementPage() {
               </div>
             </div>
 
-            <div className="space-y-5 p-5 sm:p-7">
+            <div className="space-y-4 p-4 sm:p-5">
               {loadingSubmissions && (
-                <div className="flex items-center justify-center gap-3 py-10 text-sm text-muted-foreground">
+                <div className="flex items-center justify-center gap-3 py-7 text-sm text-muted-foreground">
                   <Loader2 className="h-5 w-5 animate-spin" />
                   Loading submissions...
                 </div>
               )}
 
               {!loadingSubmissions && submissions.length === 0 && (
-                <div className="rounded-xl border border-dashed px-5 py-12 text-center">
+                <div className="rounded-lg border border-dashed px-4 py-8 text-center">
                   <Users className="mx-auto h-9 w-9 text-muted-foreground" />
                   <h3 className="mt-3 font-semibold">No submissions yet</h3>
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -632,7 +623,7 @@ export default function AssignmentManagementPage() {
               {submissions.map((submission) => (
                 <article
                   key={submission.id}
-                  className="rounded-2xl border p-4 sm:p-6"
+                  className="rounded-xl border p-4 sm:p-5"
                 >
                   <div className="flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-start">
                     <div>
@@ -663,7 +654,7 @@ export default function AssignmentManagementPage() {
                     </span>
                   </div>
 
-                  <div className="my-4 rounded-xl bg-muted/40 p-4">
+                  <div className="my-4 rounded-lg bg-muted/40 p-4">
                     <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Stored File Key
                     </p>
@@ -747,6 +738,6 @@ export default function AssignmentManagementPage() {
           </section>
         )}
       </div>
-    </main>
+    </div>
   );
 }

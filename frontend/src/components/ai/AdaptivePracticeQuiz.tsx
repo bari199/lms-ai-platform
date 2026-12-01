@@ -63,16 +63,16 @@ export default function AdaptivePracticeQuiz({
   };
 
   return (
-    <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-transparent px-5 py-5 sm:px-6">
+    <section className="mt-4 overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm">
+      <div className="border-b border-border bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-transparent px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="rounded-2xl bg-primary p-3 text-primary-foreground shadow-sm shadow-primary/20">
-              <Brain className="h-6 w-6" />
+            <div className="rounded-xl bg-primary p-2.5 text-primary-foreground shadow-sm shadow-primary/20">
+              <Brain className="h-5 w-5" />
             </div>
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2">
-                <h3 className="text-lg font-bold tracking-tight">
+                <h3 className="text-base font-semibold tracking-tight">
                   Adaptive Practice Quiz
                 </h3>
                 <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
@@ -80,7 +80,7 @@ export default function AdaptivePracticeQuiz({
                   AI powered
                 </span>
               </div>
-              <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+              <p className="max-w-xl text-sm leading-5 text-muted-foreground">
                 Practice a course module with questions tailored to your
                 learning performance.
               </p>
@@ -92,8 +92,8 @@ export default function AdaptivePracticeQuiz({
         </div>
       </div>
 
-      <div className="p-5 sm:p-6">
-        <div className="mb-5 grid gap-4 sm:grid-cols-2">
+      <div className="p-4 sm:p-5">
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <label
               htmlFor="practice-module"
@@ -107,7 +107,7 @@ export default function AdaptivePracticeQuiz({
               value={moduleId}
               onChange={(event) => setModuleId(event.target.value)}
               disabled={loading || modules.length === 0}
-              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {modules.map((module) => (
                 <option key={module.id} value={module.id}>
@@ -130,7 +130,7 @@ export default function AdaptivePracticeQuiz({
               value={questionCount}
               onChange={(event) => setQuestionCount(event.target.value)}
               disabled={loading}
-              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {[5, 6, 7, 8, 9, 10].map((count) => (
                 <option key={count} value={count}>
@@ -153,7 +153,7 @@ export default function AdaptivePracticeQuiz({
           <button
             onClick={generateQuiz}
             disabled={loading || modules.length === 0}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -167,7 +167,7 @@ export default function AdaptivePracticeQuiz({
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+            className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
           >
             {error}
           </p>

@@ -2,19 +2,32 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { useSelector } from "react-redux";
 import { Menu, X, GraduationCap } from "lucide-react";
+import NotificationBell from "@/components/common/NotificationBell";
 import type { RootState } from "@/store";
-
-const navItems = [
-  { label: "Home", to: "/" },
-  { label: "Explore Courses", to: "/courses" },
-  { label: "My Learning", to: "/my-courses" },
-];
+import Footer from "@/layouts/Footer";
 
 export default function MainLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isAuthenticated = useSelector(
     (state: RootState) => state.auth.isAuthenticated,
   );
+  const user = useSelector((state: RootState) => state.auth.user);
+  const roles = user?.roles ?? [];
+  const isInstructor = roles.includes("instructor");
+  const isStudent = roles.includes("student");
+
+  // Public visitors can browse. Signed-in learning navigation is student-only.
+  // Instructor role takes priority if an account has multiple roles.
+  const showLearningNavigation =
+    !isAuthenticated || (isStudent && !isInstructor);
+
+  const navItems = showLearningNavigation
+    ? [
+        { label: "Home", to: "/" },
+        { label: "Explore Courses", to: "/courses" },
+        { label: "My Learning", to: "/my-courses" },
+      ]
+    : [];
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors hover:text-primary ${
@@ -48,6 +61,11 @@ export default function MainLayout() {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
+            {isAuthenticated && (
+              <div className="rounded-xl border border-border bg-background p-1.5">
+                <NotificationBell />
+              </div>
+            )}
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
@@ -73,15 +91,22 @@ export default function MainLayout() {
             )}
           </div>
 
-          <button
-            type="button"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="rounded-lg p-2 hover:bg-muted md:hidden"
-          >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            {isAuthenticated && (
+              <div className="rounded-xl border border-border bg-background p-1.5">
+                <NotificationBell />
+              </div>
+            )}
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="rounded-lg p-2 hover:bg-muted"
+            >
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
         </div>
 
         {mobileMenuOpen && (
@@ -100,13 +125,15 @@ export default function MainLayout() {
               ))}
 
               {isAuthenticated ? (
-                <Link
-                  to="/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
-                >
-                  Dashboard
-                </Link>
+                <>
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                  >
+                    Dashboard
+                  </Link>
+                </>
               ) : (
                 <div className="flex gap-3">
                   <Link
@@ -134,11 +161,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-border/70 py-6">
-        <div className="mx-auto max-w-7xl px-4 text-center text-sm text-muted-foreground sm:px-6 lg:px-8">
-          © {new Date().getFullYear()} Coder Bari LMS. All rights reserved.
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

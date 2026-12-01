@@ -662,43 +662,34 @@ export default function CourseContentManagerPage() {
 
   if (!courseId) {
     return (
-      <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
-        <div className="mx-auto max-w-3xl rounded-2xl border bg-card p-8 shadow-sm">
+      <div className="w-full bg-background px-2 py-4 text-foreground sm:px-3">
+        <div className="mx-auto w-full rounded-xl border bg-card p-4 shadow-sm">
           <p role="alert" className="font-medium text-destructive">
             Course ID is missing.
           </p>
           <button
             type="button"
             onClick={() => navigate("/instructor/courses/new")}
-            className="mt-5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            className="mt-5 rounded-lg bg-primary px-2 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             Back to Create Course
           </button>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8 lg:py-10">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <button
-          type="button"
-          onClick={() => navigate("/instructor/courses")}
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <span aria-hidden="true">←</span>
-          Back to My Courses
-        </button>
-
-        <header className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-              <div className="max-w-3xl">
+    <div className="w-full space-y-4 py-1 text-foreground">
+      <div className="w-full space-y-4">
+        <header className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          <div className="p-4 sm:p-5">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+              <div className="w-full">
                 <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary">
                   INSTRUCTOR WORKSPACE
                 </p>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
                   Course Content Manager
                 </h1>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
@@ -715,14 +706,14 @@ export default function CourseContentManagerPage() {
                 <button
                   type="button"
                   onClick={() => navigate("/instructor/courses")}
-                  className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
+                  className="rounded-lg border px-2 py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
                 >
                   My Courses
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate("/instructor/courses/new")}
-                  className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  className="rounded-lg bg-primary px-2 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   Create Course
                 </button>
@@ -731,27 +722,27 @@ export default function CourseContentManagerPage() {
           </div>
 
           <div className="grid grid-cols-2 border-t bg-muted/20 sm:grid-cols-4">
-            <div className="border-b p-5 sm:border-b-0 sm:border-r">
+            <div className="border-b p-4 sm:border-b-0 sm:border-r">
               <p className="text-xs font-medium text-muted-foreground">
                 Modules
               </p>
-              <p className="mt-2 text-2xl font-bold tabular-nums">
+              <p className="mt-2 text-xl font-bold tabular-nums">
                 {modules.length}
               </p>
             </div>
-            <div className="border-b p-5 sm:border-b-0 sm:border-r">
+            <div className="border-b p-4 sm:border-b-0 sm:border-r">
               <p className="text-xs font-medium text-muted-foreground">
                 Lectures
               </p>
-              <p className="mt-2 text-2xl font-bold tabular-nums">
+              <p className="mt-2 text-xl font-bold tabular-nums">
                 {lectures.length}
               </p>
             </div>
-            <div className="border-r p-5">
+            <div className="border-r p-4">
               <p className="text-xs font-medium text-muted-foreground">
                 Resources
               </p>
-              <p className="mt-2 text-2xl font-bold tabular-nums">
+              <p className="mt-2 text-xl font-bold tabular-nums">
                 {lectures.reduce(
                   (total, lecture) =>
                     total + (lecture.resource_urls?.length ?? 0),
@@ -759,11 +750,11 @@ export default function CourseContentManagerPage() {
                 )}
               </p>
             </div>
-            <div className="p-5">
+            <div className="p-4">
               <p className="text-xs font-medium text-muted-foreground">
                 Enrolled Students
               </p>
-              <p className="mt-2 text-2xl font-bold tabular-nums">
+              <p className="mt-2 text-xl font-bold tabular-nums">
                 {analytics?.overview.enrolled_students ?? "—"}
               </p>
             </div>
@@ -773,7 +764,7 @@ export default function CourseContentManagerPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            className="rounded-lg border border-destructive/30 bg-destructive/5 px-2 py-2.5 text-sm text-destructive"
           >
             {error}
           </div>
@@ -782,7 +773,7 @@ export default function CourseContentManagerPage() {
         {message && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400"
+            className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-2 py-2.5 text-sm text-emerald-700 dark:text-emerald-400"
           >
             {message}
           </div>
@@ -790,20 +781,20 @@ export default function CourseContentManagerPage() {
 
         {loadingContent ? (
           <section
-            className="rounded-2xl border bg-card p-8 text-sm text-muted-foreground shadow-sm"
+            className="rounded-xl border bg-card p-4 text-sm text-muted-foreground shadow-sm"
             aria-live="polite"
           >
             Loading course content...
           </section>
         ) : (
           <>
-            <section className="grid gap-6 xl:grid-cols-2">
-              <div className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+            <section className="grid gap-4 xl:grid-cols-2">
+              <div className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
                 <div>
                   <p className="text-xs font-bold tracking-wider text-primary">
                     COURSE STRUCTURE
                   </p>
-                  <h2 className="mt-2 text-xl font-bold tracking-tight">
+                  <h2 className="mt-2 text-lg font-bold tracking-tight">
                     1. Create Module
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -827,7 +818,7 @@ export default function CourseContentManagerPage() {
                       value={moduleTitle}
                       onChange={(event) => setModuleTitle(event.target.value)}
                       placeholder="e.g. Introduction to Web Development"
-                      className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -846,26 +837,26 @@ export default function CourseContentManagerPage() {
                       required
                       value={moduleOrder}
                       onChange={(event) => setModuleOrder(event.target.value)}
-                      className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   >
                     {loading ? "Please wait..." : "Create Module"}
                   </button>
                 </form>
               </div>
 
-              <div className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+              <div className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
                 <div>
                   <p className="text-xs font-bold tracking-wider text-primary">
                     CONTENT ORGANIZATION
                   </p>
-                  <h2 className="mt-2 text-xl font-bold tracking-tight">
+                  <h2 className="mt-2 text-lg font-bold tracking-tight">
                     2. Manage Modules
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -874,7 +865,7 @@ export default function CourseContentManagerPage() {
                 </div>
 
                 {modules.length === 0 ? (
-                  <div className="rounded-xl border border-dashed p-6 text-center">
+                  <div className="rounded-lg border border-dashed p-4 text-center">
                     <p className="text-sm font-medium">No modules yet</p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       Create your first module to start adding lectures.
@@ -885,7 +876,7 @@ export default function CourseContentManagerPage() {
                     {modules.map((module) => (
                       <div
                         key={module.id}
-                        className="flex flex-col justify-between gap-3 rounded-xl border bg-background p-4 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-3 rounded-lg border bg-background p-4 sm:flex-row sm:items-center"
                       >
                         <div className="min-w-0">
                           <p className="break-words font-semibold">
@@ -924,7 +915,7 @@ export default function CourseContentManagerPage() {
                 {editingModuleId && (
                   <form
                     onSubmit={handleUpdateModule}
-                    className="space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-4"
+                    className="space-y-4 rounded-lg border border-primary/30 bg-primary/5 p-4"
                   >
                     <div>
                       <h3 className="font-bold">Edit Module</h3>
@@ -948,7 +939,7 @@ export default function CourseContentManagerPage() {
                         onChange={(event) =>
                           setEditingModuleTitle(event.target.value)
                         }
-                        className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
                     <div className="space-y-2">
@@ -968,14 +959,14 @@ export default function CourseContentManagerPage() {
                         onChange={(event) =>
                           setEditingModuleOrder(event.target.value)
                         }
-                        className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="submit"
                         disabled={loading}
-                        className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                        className="rounded-lg bg-primary px-2 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                       >
                         {loading ? "Saving..." : "Save Changes"}
                       </button>
@@ -983,7 +974,7 @@ export default function CourseContentManagerPage() {
                         type="button"
                         disabled={loading}
                         onClick={cancelEditingModule}
-                        className="rounded-xl border px-4 py-2.5 text-sm font-semibold hover:bg-muted disabled:opacity-50"
+                        className="rounded-lg border px-2 py-2.5 text-sm font-semibold hover:bg-muted disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -993,12 +984,12 @@ export default function CourseContentManagerPage() {
               </div>
             </section>
 
-            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+            <section className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
               <div>
                 <p className="text-xs font-bold tracking-wider text-primary">
                   VIDEO CONTENT
                 </p>
-                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                <h2 className="mt-2 text-lg font-bold tracking-tight">
                   3. Upload Lecture Video
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1021,7 +1012,7 @@ export default function CourseContentManagerPage() {
                     onChange={(event) =>
                       handleModuleSelection(event.target.value)
                     }
-                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Choose a module</option>
                     {modules.map((module) => (
@@ -1047,7 +1038,7 @@ export default function CourseContentManagerPage() {
                     value={lectureTitle}
                     onChange={(event) => setLectureTitle(event.target.value)}
                     placeholder="e.g. What is HTML?"
-                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -1066,7 +1057,7 @@ export default function CourseContentManagerPage() {
                     required
                     value={lectureOrder}
                     onChange={(event) => setLectureOrder(event.target.value)}
-                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -1083,7 +1074,7 @@ export default function CourseContentManagerPage() {
                     accept="video/*"
                     required
                     onChange={handleVideoChange}
-                    className="w-full rounded-xl border bg-background p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"
+                    className="w-full rounded-lg border bg-background p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"
                   />
                   {videoFile && (
                     <p className="break-all text-xs text-muted-foreground">
@@ -1094,7 +1085,7 @@ export default function CourseContentManagerPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground">
+              <div className="rounded-lg border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground">
                 Video duration is detected from the selected file before upload.
                 Supported video types are controlled by the existing browser
                 file selection and backend upload validation.
@@ -1114,7 +1105,7 @@ export default function CourseContentManagerPage() {
                   !videoFile ||
                   modules.length === 0
                 }
-                className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "Uploading..." : "Create Lecture & Upload Video"}
               </button>
@@ -1125,12 +1116,12 @@ export default function CourseContentManagerPage() {
               />
             </section>
 
-            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+            <section className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
               <div>
                 <p className="text-xs font-bold tracking-wider text-primary">
                   LEARNING MATERIALS
                 </p>
-                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                <h2 className="mt-2 text-lg font-bold tracking-tight">
                   4. Upload PDF / Slides
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1156,7 +1147,7 @@ export default function CourseContentManagerPage() {
                     onChange={(event) =>
                       setSelectedLectureId(event.target.value)
                     }
-                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Choose a lecture</option>
                     {lectures.map((lecture) => (
@@ -1180,7 +1171,7 @@ export default function CourseContentManagerPage() {
                     accept=".pdf,.ppt,.pptx"
                     required
                     onChange={handleResourceFileChange}
-                    className="w-full rounded-xl border bg-background p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"
+                    className="w-full rounded-lg border bg-background p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"
                   />
                   {resourceFile && (
                     <p className="break-all text-xs text-muted-foreground">
@@ -1197,7 +1188,7 @@ export default function CourseContentManagerPage() {
                   <button
                     type="submit"
                     disabled={loading || !selectedLectureId || !resourceFile}
-                    className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
+                    className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
                   >
                     {loading ? "Uploading..." : "Upload Resource"}
                   </button>
@@ -1205,12 +1196,12 @@ export default function CourseContentManagerPage() {
               </form>
             </section>
 
-            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+            <section className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
               <div>
                 <p className="text-xs font-bold tracking-wider text-primary">
                   COURSE LIBRARY
                 </p>
-                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                <h2 className="mt-2 text-lg font-bold tracking-tight">
                   5. Uploaded Lectures
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1219,14 +1210,14 @@ export default function CourseContentManagerPage() {
               </div>
 
               {lectures.length === 0 ? (
-                <div className="rounded-xl border border-dashed p-8 text-center">
+                <div className="rounded-lg border border-dashed p-4 text-center">
                   <p className="font-semibold">No lectures uploaded yet</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Upload your first lecture video to see it listed here.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   {modules
                     .filter((module) => (module.lectures?.length ?? 0) > 0)
                     .map((module) => (
@@ -1246,7 +1237,7 @@ export default function CourseContentManagerPage() {
                             .map((lecture) => (
                               <li
                                 key={lecture.id}
-                                className="rounded-xl border bg-background p-4"
+                                className="rounded-lg border bg-background p-4"
                               >
                                 <div className="flex items-start justify-between gap-3">
                                   <div className="min-w-0">
@@ -1282,12 +1273,12 @@ export default function CourseContentManagerPage() {
               )}
             </section>
 
-            <section className="space-y-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+            <section className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
               <div>
                 <p className="text-xs font-bold tracking-wider text-primary">
                   PERFORMANCE OVERVIEW
                 </p>
-                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                <h2 className="mt-2 text-lg font-bold tracking-tight">
                   6. Course Analytics
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1297,7 +1288,7 @@ export default function CourseContentManagerPage() {
               </div>
 
               {analyticsLoading && (
-                <div className="rounded-xl border bg-muted/20 p-5 text-sm text-muted-foreground">
+                <div className="rounded-lg border bg-muted/20 p-4 text-sm text-muted-foreground">
                   Loading analytics...
                 </div>
               )}
@@ -1305,7 +1296,7 @@ export default function CourseContentManagerPage() {
               {analyticsError && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+                  className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
                 >
                   {analyticsError}
                 </p>
@@ -1314,29 +1305,29 @@ export default function CourseContentManagerPage() {
               {!analyticsLoading && !analyticsError && analytics && (
                 <>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-xl border bg-background p-5">
+                    <div className="rounded-lg border bg-background p-4">
                       <p className="text-sm text-muted-foreground">
                         Enrolled Students
                       </p>
-                      <p className="mt-2 text-3xl font-bold tabular-nums">
+                      <p className="mt-2 text-2xl font-bold tabular-nums">
                         {analytics.overview.enrolled_students}
                       </p>
                     </div>
-                    <div className="rounded-xl border bg-background p-5">
+                    <div className="rounded-lg border bg-background p-4">
                       <p className="text-sm text-muted-foreground">
                         Average Quiz Score
                       </p>
-                      <p className="mt-2 text-3xl font-bold tabular-nums">
+                      <p className="mt-2 text-2xl font-bold tabular-nums">
                         {analytics.overview.average_quiz_score !== null
                           ? `${analytics.overview.average_quiz_score}%`
                           : "N/A"}
                       </p>
                     </div>
-                    <div className="rounded-xl border bg-background p-5">
+                    <div className="rounded-lg border bg-background p-4">
                       <p className="text-sm text-muted-foreground">
                         Average Quiz Duration
                       </p>
-                      <p className="mt-2 text-3xl font-bold tabular-nums">
+                      <p className="mt-2 text-2xl font-bold tabular-nums">
                         {analytics.overview.average_quiz_duration_seconds !==
                         null
                           ? `${Math.floor(
@@ -1349,11 +1340,11 @@ export default function CourseContentManagerPage() {
                           : "N/A"}
                       </p>
                     </div>
-                    <div className="rounded-xl border bg-background p-5">
+                    <div className="rounded-lg border bg-background p-4">
                       <p className="text-sm text-muted-foreground">
                         Submitted Attempts
                       </p>
-                      <p className="mt-2 text-3xl font-bold tabular-nums">
+                      <p className="mt-2 text-2xl font-bold tabular-nums">
                         {analytics.overview.submitted_attempts}
                       </p>
                     </div>
@@ -1370,7 +1361,7 @@ export default function CourseContentManagerPage() {
                     </div>
 
                     {analytics.lecture_analytics.length === 0 ? (
-                      <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+                      <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
                         No lecture analytics available yet.
                       </div>
                     ) : (
@@ -1378,7 +1369,7 @@ export default function CourseContentManagerPage() {
                         {analytics.lecture_analytics.map((lecture) => (
                           <div
                             key={lecture.lecture_id}
-                            className="rounded-xl border bg-background p-5"
+                            className="rounded-lg border bg-background p-4"
                           >
                             <h4 className="break-words font-semibold">
                               {lecture.lecture_title}
@@ -1451,12 +1442,12 @@ export default function CourseContentManagerPage() {
               )}
             </section>
 
-            <section className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm sm:p-7">
+            <section className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
               <div>
                 <p className="text-xs font-bold tracking-wider text-primary">
                   STUDENT COMMUNICATION
                 </p>
-                <h2 className="mt-2 text-xl font-bold tracking-tight">
+                <h2 className="mt-2 text-lg font-bold tracking-tight">
                   7. Course Announcements
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1482,7 +1473,7 @@ export default function CourseContentManagerPage() {
                     maxLength={200}
                     required
                     placeholder="Example: Week 1 Update"
-                    className="w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border bg-background px-2 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -1502,7 +1493,7 @@ export default function CourseContentManagerPage() {
                     required
                     rows={5}
                     placeholder="Write your announcement for enrolled students..."
-                    className="w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full resize-y rounded-lg border bg-background px-2 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -1513,7 +1504,7 @@ export default function CourseContentManagerPage() {
                     !announcementTitle.trim() ||
                     !announcementMessage.trim()
                   }
-                  className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {announcementSubmitting
                     ? "Publishing..."
@@ -1524,6 +1515,6 @@ export default function CourseContentManagerPage() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }

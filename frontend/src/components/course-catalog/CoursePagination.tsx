@@ -18,19 +18,19 @@ export default function CoursePagination({
   return (
     <nav
       aria-label="Course pagination"
-      className="mt-10 flex flex-wrap items-center justify-center gap-2"
+      className="mt-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
     >
       <button
         type="button"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1 || loading}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium sm:h-10 sm:gap-2 sm:px-4 sm:text-sm transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ChevronLeft size={16} />
         Previous
       </button>
 
-      <span className="rounded-xl bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+      <span className="rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary sm:px-4 sm:text-sm">
         Page {page} of {totalPages}
       </span>
 
@@ -38,7 +38,7 @@ export default function CoursePagination({
         type="button"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages || loading}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium sm:h-10 sm:gap-2 sm:px-4 sm:text-sm transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
         Next
         <ChevronRight size={16} />
