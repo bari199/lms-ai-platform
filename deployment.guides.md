@@ -511,3 +511,19 @@ Check, in order:
 - The backend Redis module reads `REDIS_URL` when available and otherwise falls back to host/port settings.
 - The root example's local AI URL/port is not the production Render URL. Set the actual Render service URL in backend `AI_SERVICE_URL`.
 - This guide does not verify that any particular Vercel or Render service has already been created, that secrets have been entered, or that deployments are currently healthy. Verify those in the provider dashboards.
+ 
+## 10. Current public deployment URLs
+
+| Service | URL |
+|---|---|
+| Vercel frontend | [https://lms-ai-platform-eight.vercel.app/](https://lms-ai-platform-eight.vercel.app/) |
+| Render backend | [https://lms-ai-backend-6amo.onrender.com](https://lms-ai-backend-6amo.onrender.com) |
+| Render AI service | Separate FastAPI Render service (URL not listed until supplied/confirmed) |
+| Render Redis | Private Redis connection used by backend/BullMQ; no public browser URL |
+| Neon PostgreSQL | Managed database; connection string remains secret |
+
+### Render environment separation
+
+Configure the backend service and AI service independently. The backend requires its production database/Redis configuration, frontend CORS origin, and AI service base URL plus the internal service token. The AI service requires its own database connection, matching internal token, and AI provider credentials. Use the exact variable names already read by each service's configuration code. Values must be added in the Render dashboard, never copied into GitHub or frontend build-time variables.
+
+The frontend should only contain public configuration such as its API base URL. Never place database credentials, Redis URLs, JWT secrets, internal service tokens, or AI provider keys in browser-visible build variables.
