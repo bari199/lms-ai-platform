@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
   X,
+  Flag
 } from "lucide-react";
 
 import api from "@/services/api";
@@ -108,7 +109,7 @@ export default function DashboardLayout() {
             {
               label: "Admin Overview",
               description: "Platform administration",
-              href: "/dashboard",
+              href: "/admin",
               icon: LayoutDashboard,
               section: "main",
             },
@@ -117,6 +118,20 @@ export default function DashboardLayout() {
               description: "Course approvals",
               href: "/admin/courses",
               icon: ShieldCheck,
+              section: "main",
+            },
+            {
+              label: "Manage Users",
+              description: "User accounts and roles",
+              href: "/admin/users",
+              icon: ShieldCheck,
+              section: "main",
+            },
+            {
+              label: "Discussion Moderation",
+              description: "Review flagged discussions",
+              href: "/admin/moderation",
+              icon: Flag,
               section: "main",
             },
           ]

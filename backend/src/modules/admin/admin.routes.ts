@@ -7,6 +7,7 @@ import {
   suspendUserController,
   getPendingCoursesController,
   getAdminAnalyticsController,
+  getFlaggedDiscussionsController,
 } from "./admin.controller.js";
 
 const router = Router();
@@ -22,5 +23,6 @@ router.put("/users/:id/suspend", suspendUserController);
 router.get("/courses/pending", getPendingCoursesController);
 
 router.get("/analytics/overview", getAdminAnalyticsController);
+router.get("/moderation/flagged-posts", getFlaggedDiscussionsController);
 
 export default router;

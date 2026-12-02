@@ -1,11 +1,11 @@
 import type { Response } from "express";
 import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
-
 import {
   suspendUser,
   getAdminUsers,
   getAdminAnalytics,
   getPendingCourses,
+  getFlaggedDiscussions,
   updateUserRole,
   type AdminRole,
   type RoleAction,
@@ -215,6 +215,28 @@ export const getAdminAnalyticsController = async (
     res.status(500).json({
       success: false,
       message: "Failed to fetch admin analytics",
+    });
+  }
+};
+
+export const getFlaggedDiscussionsController = async (
+  _req: AuthenticatedRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const discussions = await getFlaggedDiscussions();
+
+    res.status(200).json({
+      success: true,
+      count: discussions.length,
+      data: discussions,
+    });
+  } catch (error) {
+    console.error("Failed to fetch flagged discussions:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch flagged discussions",
     });
   }
 };

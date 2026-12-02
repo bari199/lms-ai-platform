@@ -23,6 +23,9 @@ import InstructorQuizManagementPage from "../pages/instructor/InstructorQuizMana
 
 // Admin pages
 import AdminCoursesPage from "../pages/admin-panel/AdminCoursesPage";
+import AdminOverviewPage from "../pages/admin-panel/AdminOverviewPage";
+import AdminUsersPage from "../pages/admin-panel/AdminUsersPage";
+import AdminModerationPage from "../pages/admin-panel/AdminModerationPage";
 
 // Learning page
 import LectureLearningPage from "../pages/course-learning/LectureLearningPage";
@@ -66,6 +69,8 @@ export const router = createBrowserRouter([
             path: "/instructor/courses/:id/content",
             element: <CourseContentManagerPage />,
           },
+          { path: "/admin/users", element: <AdminUsersPage /> },
+          { path: "/admin/moderation", element: <AdminModerationPage /> },
         ],
       },
       {
@@ -87,6 +92,10 @@ export const router = createBrowserRouter([
       {
         path: "/admin/courses",
         element: <AdminCoursesPage />,
+      },
+      {
+        path: "/admin/overview",
+        element: <AdminOverviewPage />,
       },
 
       // Payment routes

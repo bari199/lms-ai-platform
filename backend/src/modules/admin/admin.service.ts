@@ -135,22 +135,79 @@ export const getPendingCourses = async () => {
 export const getAdminAnalytics = async () => {
   const result = await pool.query(`
     SELECT
-      COUNT(*)::int AS total_enrollments,
-      COUNT(*) FILTER (
-        WHERE completed_at IS NOT NULL
-      )::int AS completed_enrollments,
+      (SELECT COUNT(*)::int
+       FROM users) AS total_users,
+
+      (SELECT COUNT(*)::int
+       FROM users
+       WHERE is_active = TRUE) AS active_users,
+
+      (SELECT COUNT(*)::int
+       FROM streaks
+       WHERE last_active_date = CURRENT_DATE) AS daily_active_users,
+
+      (SELECT COUNT(*)::int
+       FROM courses) AS total_courses,
+
+      (SELECT COUNT(*)::int
+       FROM courses
+       WHERE status = 'pending') AS pending_courses,
+
+      (SELECT COUNT(*)::int
+       FROM enrollments) AS total_enrollments,
+
+      (SELECT COUNT(*)::int
+       FROM enrollments
+       WHERE completed_at IS NOT NULL) AS completed_enrollments,
+
       COALESCE(
-        ROUND(
-          COUNT(*) FILTER (
-            WHERE completed_at IS NOT NULL
-          )::numeric * 100
-          / NULLIF(COUNT(*), 0),
-          2
+        (
+          SELECT ROUND(
+            COUNT(*) FILTER (
+              WHERE completed_at IS NOT NULL
+            )::numeric * 100
+            / NULLIF(COUNT(*), 0),
+            2
+          )
+          FROM enrollments
         ),
         0
-      ) AS completion_rate
-    FROM enrollments
+      ) AS completion_rate,
+
+      COALESCE(
+        (SELECT SUM(amount)
+         FROM payments
+         WHERE status = 'success'),
+        0
+      ) AS total_revenue
   `);
 
   return result.rows[0];
+};
+
+export const getFlaggedDiscussions = async () => {
+  const result = await pool.query(
+    `
+      SELECT
+        d.id,
+        d.course_id,
+        d.author_id,
+        u.full_name AS author_name,
+        u.email AS author_email,
+        d.parent_id,
+        d.title,
+        d.content,
+        d.is_pinned,
+        d.is_flagged,
+        d.created_at,
+        d.updated_at
+      FROM discussions d
+      JOIN users u ON u.id = d.author_id
+      WHERE d.is_flagged = TRUE
+        AND d.is_deleted = FALSE
+      ORDER BY d.created_at DESC
+    `,
+  );
+
+  return result.rows;
 };
