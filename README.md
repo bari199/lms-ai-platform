@@ -313,24 +313,47 @@ command is configured.
 The workflow is located at `.github/workflows/ci.yml`. It runs for pull
 requests targeting `main` and pushes to `main`.
 
-Current jobs: - Frontend dependency installation and production build. -
-Backend dependency installation, type checking, and build. - AI service
-dependency installation and Python compilation.
+The workflow currently runs these checks:
+
+- Frontend dependency installation and production build.
+- Backend dependency installation, TypeScript type checking, and build.
+- AI service dependency installation and Python compilation.
 
 The current workflow does not represent a complete automated test suite
 for every service.
 
 ## Deployment
 
-### Current hosting
+### Live production deployment
 
--   **Frontend:** Vercel
--   **Backend:** Render
+| Component | Hosting | URL / purpose |
+|---|---|---|
+| Frontend | Vercel | [https://lms-ai-platform-eight.vercel.app/](https://lms-ai-platform-eight.vercel.app/) |
+| Backend API | Render | [https://lms-ai-backend-6amo.onrender.com](https://lms-ai-backend-6amo.onrender.com) |
+| AI service | Render | Separate Python / FastAPI service used by the backend |
+| Redis | Render Redis | Queue and background-job infrastructure used by BullMQ |
+| Database | Neon | Managed PostgreSQL with pgvector |
+| Object storage | Backblaze B2 | S3-compatible storage configured by the backend |
 
-Hosting settings and environment variables are managed through the
-respective provider configurations. Add verified public application and
-API URLs here when finalized. AI service hosting details should be
-documented once confirmed.
+The frontend calls the backend using the production API URL configured in
+Vercel environment variables. The backend and AI service run as separate
+Render services. The backend connects to Render Redis for BullMQ queues
+and background processing, and calls the AI service through its configured
+service URL.
+
+#### AI service authentication and environment variables
+
+The backend-to-AI-service request is protected with an internal shared
+service key/token. The corresponding value must be configured in the
+backend Render service and the AI-service Render service using the exact
+environment-variable names expected by the application. The AI service
+also needs its database connection and AI-provider configuration in its
+own Render environment settings.
+
+Keep all service keys, database credentials, Redis URLs, JWT secrets, and
+provider API keys in the relevant provider environment-variable dashboards.
+Do not place secret values in this README, frontend variables, screenshots,
+or Git commits. Only public URLs belong in repository documentation.
 
 ### Future deployment
 
@@ -345,7 +368,7 @@ until the infrastructure migration is planned and tested.
 
 ## Documentation
 
-The following project documents are planned or being prepared:
+The following documentation files are available or intended to be maintained in the repository. Check the actual `docs/` directory before relying on a path, as documentation coverage may change during development:
 
   -----------------------------------------------------------------------------------
   Document                                        Description
