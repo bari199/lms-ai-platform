@@ -334,3 +334,11 @@ For API and real-time behavior, also consult:
 ---
 
 **Maintenance note:** Update this document whenever test scripts, CI jobs, service dependencies, or performance tooling change. Keep actual configured checks separate from proposed tests.
+ 
+## Production smoke-test targets
+
+- Frontend: [https://lms-ai-platform-eight.vercel.app/](https://lms-ai-platform-eight.vercel.app/)
+- Backend health endpoint: [https://lms-ai-backend-6amo.onrender.com/health](https://lms-ai-backend-6amo.onrender.com/health)
+- Backend API prefix: `https://lms-ai-backend-6amo.onrender.com/api/v1`
+
+A reachable health endpoint does not by itself prove that login, database migrations, Redis queues, file storage, or AI chat work end-to-end. Execute the relevant Bruno/Postman collection and browser workflows against production before recording a successful release check. This documentation update does not claim that these checks were run.
