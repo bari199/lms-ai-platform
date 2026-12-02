@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Search,
   Sparkles,
+  Flame,
   X,
 } from "lucide-react";
 
@@ -48,6 +49,19 @@ interface Certificate {
   issued_at: string;
 }
 
+interface GamificationStreak {
+  current_streak: number;
+  longest_streak: number;
+  last_active_date: string | null;
+}
+
+interface EarnedBadge {
+  id: number;
+  name: string;
+  description: string | null;
+  earned_at: string;
+}
+
 type CourseFilter = "all" | "in-progress" | "completed";
 
 export default function MyCoursesPage() {
@@ -58,6 +72,13 @@ export default function MyCoursesPage() {
 
   const [courses, setCourses] = useState<Enrollment[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [streak, setStreak] = useState<GamificationStreak>({
+    current_streak: 0,
+    longest_streak: 0,
+    last_active_date: null,
+  });
+
+  const [earnedBadges, setEarnedBadges] = useState<EarnedBadge[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [downloadingId, setDownloadingId] = useState("");
@@ -93,13 +114,29 @@ export default function MyCoursesPage() {
         if (active) setCourses(enrollments);
 
         if (gamificationResult.status === "fulfilled") {
-          const certificateData = gamificationResult.value.data?.certificates;
-          if (active && Array.isArray(certificateData)) {
-            setCertificates(certificateData);
+          const gamificationData = gamificationResult.value.data;
+
+          if (active && Array.isArray(gamificationData?.certificates)) {
+            setCertificates(gamificationData.certificates);
+          }
+
+          if (active && gamificationData?.streak) {
+            setStreak({
+              current_streak:
+                Number(gamificationData.streak.current_streak) || 0,
+              longest_streak:
+                Number(gamificationData.streak.longest_streak) || 0,
+              last_active_date:
+                gamificationData.streak.last_active_date ?? null,
+            });
+          }
+
+          if (active && Array.isArray(gamificationData?.badges)) {
+            setEarnedBadges(gamificationData.badges);
           }
         } else {
           console.error(
-            "Failed to load certificates:",
+            "Failed to load gamification summary:",
             gamificationResult.reason,
           );
         }
@@ -487,6 +524,61 @@ export default function MyCoursesPage() {
                 </div>
               </div>
             </div>
+          </section>
+
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <article className="rounded-xl border border-orange-200 bg-gradient-to-br from-orange-50 to-white p-4 dark:border-orange-500/20 dark:from-orange-500/10 dark:to-background">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">
+                    Current Learning Streak
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold">
+                    {loading ? "—" : streak.current_streak}
+                    <span className="ml-1 text-sm font-medium text-muted-foreground">
+                      days
+                    </span>
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Longest streak: {streak.longest_streak} days
+                  </p>
+                </div>
+                <Flame size={30} className="shrink-0 text-orange-500" />
+              </div>
+            </article>
+
+            <article className="rounded-xl border border-slate-200/80 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                    Earned Achievements
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold">
+                    {loading ? "—" : earnedBadges.length}
+                  </p>
+                </div>
+                <Award size={28} className="shrink-0 text-amber-500" />
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {earnedBadges.length > 0 ? (
+                  earnedBadges.map((badge) => (
+                    <span
+                      key={badge.id}
+                      title={badge.description ?? badge.name}
+                      className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300"
+                    >
+                      🏆 {badge.name}
+                    </span>
+                  ))
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Complete courses, maintain your streak, and achieve perfect
+                    quiz scores to earn badges.
+                  </p>
+                )}
+              </div>
+            </article>
           </section>
 
           {downloadError && (
