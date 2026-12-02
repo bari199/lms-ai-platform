@@ -44,7 +44,7 @@ export async function login(req: Request, res: Response): Promise<Response> {
     res.cookie("refreshToken", result.refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/api/v1/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -144,7 +144,7 @@ export async function logout(req: Request, res: Response): Promise<Response> {
     res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/api/v1/auth",
     });
 
