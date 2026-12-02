@@ -494,3 +494,7 @@ This reference is based on the current `main` branch implementation in:
 - `backend/src/server.ts`
 
 When changing event names, payload shapes, room authorization or connection authentication, update this document and the corresponding frontend listeners together.
+ 
+## Production connection
+
+The browser connects to the Render backend Socket.IO server using the configured production socket URL. The deployed frontend origin is [https://lms-ai-platform-eight.vercel.app/](https://lms-ai-platform-eight.vercel.app/) and the backend origin is [https://lms-ai-backend-6amo.onrender.com](https://lms-ai-backend-6amo.onrender.com). Keep the backend CORS/origin allowlist aligned with the deployed frontend. Redis is hosted through Render Redis and is used by the backend Socket.IO Redis adapter/BullMQ configuration as implemented.
