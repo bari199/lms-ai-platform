@@ -752,3 +752,16 @@ Update this document when a change affects:
 - Runtime startup dependencies or health checks
 
 Every architecture update should be checked against the code that is actually merged into the repository baseline. Proposed PRD capabilities should remain clearly labelled as planned until implemented.
+ 
+## Live deployment endpoints
+
+| Layer | Provider | Public endpoint / role |
+|---|---|---|
+| Web frontend | Vercel | [lms-ai-platform-eight.vercel.app](https://lms-ai-platform-eight.vercel.app/) |
+| Core API | Render | [lms-ai-backend-6amo.onrender.com](https://lms-ai-backend-6amo.onrender.com) |
+| AI API | Render | Separate FastAPI service; internal backend-to-AI communication |
+| Queue/cache | Render Redis | BullMQ and Redis adapter connection |
+| Relational/vector DB | Neon | PostgreSQL + pgvector |
+| Object storage | Backblaze B2 | S3-compatible backend storage configuration |
+
+The backend invokes the AI service over a private/service URL and authenticates the request with a shared internal token configured separately in each Render service. Secret values are omitted from documentation.
