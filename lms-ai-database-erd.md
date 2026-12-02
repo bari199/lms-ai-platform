@@ -378,3 +378,7 @@ These are intentionally **not drawn as enforced FK relationships**:
 | 016 | Discussions |
 | 017 | Notifications |
 | 018 | Announcements |
+ 
+## Related database documentation
+
+See [Database Schema Documentation](database.schema.md) for the migration-derived table, column, constraint, and index descriptions. This ERD should be considered alongside the migrations in `backend/src/db/migrations/`, which remain the schema source of truth.
