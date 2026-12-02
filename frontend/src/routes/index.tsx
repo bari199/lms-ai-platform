@@ -39,7 +39,6 @@ import PaymentSuccessPage from "../pages/payments/PaymentSuccessPage";
 
 export const router = createBrowserRouter([
   // Main application layout
-  // Navbar and Footer are rendered through MainLayout
   {
     element: <MainLayout />,
     children: [
@@ -51,12 +50,27 @@ export const router = createBrowserRouter([
         path: "/courses",
         element: <CourseCatalogPage />,
       },
+
+      // Dashboard, Instructor and Admin routes
+      // All these pages share DashboardLayout
       {
         element: <DashboardLayout />,
         children: [
-          { path: "/dashboard", element: <DashboardPage /> },
-          { path: "/instructor/courses/new", element: <CreateCoursePage /> },
-          { path: "/instructor/courses", element: <InstructorCoursesPage /> },
+          // Student Dashboard
+          {
+            path: "/dashboard",
+            element: <DashboardPage />,
+          },
+
+          // Instructor routes
+          {
+            path: "/instructor/courses/new",
+            element: <CreateCoursePage />,
+          },
+          {
+            path: "/instructor/courses",
+            element: <InstructorCoursesPage />,
+          },
           {
             path: "/instructor/courses/:id/assignments",
             element: <AssignmentManagementPage />,
@@ -69,10 +83,28 @@ export const router = createBrowserRouter([
             path: "/instructor/courses/:id/content",
             element: <CourseContentManagerPage />,
           },
-          { path: "/admin/users", element: <AdminUsersPage /> },
-          { path: "/admin/moderation", element: <AdminModerationPage /> },
+
+          // Admin routes
+          {
+            path: "/admin/overview",
+            element: <AdminOverviewPage />,
+          },
+          {
+            path: "/admin/courses",
+            element: <AdminCoursesPage />,
+          },
+          {
+            path: "/admin/users",
+            element: <AdminUsersPage />,
+          },
+          {
+            path: "/admin/moderation",
+            element: <AdminModerationPage />,
+          },
         ],
       },
+
+      // Student courses
       {
         path: "/my-courses",
         element: <MyCoursesPage />,
@@ -88,24 +120,13 @@ export const router = createBrowserRouter([
         element: <QuizResultPage />,
       },
 
-      // Admin routes
-      {
-        path: "/admin/courses",
-        element: <AdminCoursesPage />,
-      },
-      {
-        path: "/admin/overview",
-        element: <AdminOverviewPage />,
-      },
-
-      // Payment routes
+      // Payment route
       {
         path: "/payment/success",
         element: <PaymentSuccessPage />,
       },
 
       // Dedicated learning experience
-      // Now rendered inside MainLayout
       {
         path: "/courses/:id/learn",
         element: <LectureLearningPage />,

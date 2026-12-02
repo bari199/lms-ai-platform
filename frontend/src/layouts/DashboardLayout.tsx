@@ -109,7 +109,7 @@ export default function DashboardLayout() {
             {
               label: "Admin Overview",
               description: "Platform administration",
-              href: "/admin",
+              href: "/admin/overview",
               icon: LayoutDashboard,
               section: "main",
             },

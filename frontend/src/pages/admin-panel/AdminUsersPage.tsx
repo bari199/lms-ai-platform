@@ -105,15 +105,17 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <section className="space-y-6">
+    <section className="w-full min-w-0 space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">User Management</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-lg font-bold tracking-tight sm:text-2xl">
+          User Management
+        </h1>
+        <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Search users, manage roles and suspend accounts.
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -121,14 +123,14 @@ export default function AdminUsersPage() {
             if (event.key === "Enter") void loadUsers(search);
           }}
           placeholder="Search by name or email..."
-          className="min-w-0 flex-1 rounded-lg border bg-background px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          className="min-w-0 min-h-10 flex-1 rounded-lg border bg-background px-3 py-2 text-xs sm:px-4 sm:text-sm outline-none focus:ring-2 focus:ring-primary"
         />
 
         <button
           type="button"
           onClick={() => void loadUsers(search)}
           disabled={loading}
-          className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="min-h-10 w-full rounded-lg bg-primary px-4 py-2 text-xs font-medium sm:w-auto sm:px-5 sm:text-sm text-primary-foreground disabled:opacity-50"
         >
           Search
         </button>
@@ -153,8 +155,100 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[850px] text-left text-sm">
+      <div className="grid grid-cols-1 gap-3 md:hidden">
+        {loading ? (
+          <div className="rounded-xl border bg-card p-5 text-center text-sm text-muted-foreground">
+            Loading users...
+          </div>
+        ) : users.length === 0 ? (
+          <div className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
+            No users found.
+          </div>
+        ) : (
+          users.map((user) => (
+            <article
+              key={user.id}
+              className="min-w-0 rounded-xl border bg-card p-3 shadow-sm"
+            >
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-semibold">
+                    {user.full_name}
+                  </p>
+                  <p className="mt-0.5 break-all text-[11px] text-muted-foreground">
+                    {user.email}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-medium ${
+                    user.is_active
+                      ? "bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-300"
+                      : "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                  }`}
+                >
+                  {user.is_active ? "Active" : "Suspended"}
+                </span>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1">
+                {user.roles.map((role) => (
+                  <span
+                    key={role}
+                    className="rounded-full bg-muted px-2 py-1 text-[10px]"
+                  >
+                    {role}
+                  </span>
+                ))}
+              </div>
+
+              <p className="mt-2 text-[10px] text-muted-foreground">
+                Joined {new Date(user.created_at).toLocaleDateString()}
+              </p>
+
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {AVAILABLE_ROLES.map((role) => {
+                  const hasRole = user.roles.includes(role);
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      disabled={Boolean(busyId) || !user.is_active}
+                      onClick={() =>
+                        void updateRole(
+                          user.id,
+                          role,
+                          hasRole ? "revoke" : "assign",
+                        )
+                      }
+                      className="min-h-9 rounded-lg border px-2 py-1.5 text-[10px] font-medium disabled:opacity-40"
+                    >
+                      {hasRole ? `Remove ${role}` : `Add ${role}`}
+                    </button>
+                  );
+                })}
+                {user.is_active && (
+                  <button
+                    type="button"
+                    disabled={Boolean(busyId)}
+                    onClick={() => void suspendUser(user.id)}
+                    className="col-span-2 min-h-9 rounded-lg border border-red-300 px-2 py-1.5 text-[10px] font-medium text-red-600 disabled:opacity-40"
+                  >
+                    Suspend user
+                  </button>
+                )}
+              </div>
+              {busyId === user.id && (
+                <p className="mt-2 text-[10px] text-muted-foreground">
+                  Updating...
+                </p>
+              )}
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-xl border bg-card md:block">
+        <table className="w-full min-w-[850px] text-left text-xs lg:text-sm">
           <thead className="border-b bg-muted/50">
             <tr>
               <th className="px-4 py-3">User</th>

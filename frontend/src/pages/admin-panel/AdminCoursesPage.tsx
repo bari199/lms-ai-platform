@@ -101,9 +101,9 @@ export default function AdminCoursesPage() {
 
   if (!isAdmin) {
     return (
-      <main className="mx-auto max-w-5xl px-6 py-12">
+      <main className="mx-auto w-full max-w-screen-2xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8">
         <h1 className="text-2xl font-bold">Admin access required</h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Sign in with an admin account to review courses.
         </p>
         <Link to="/dashboard" className="mt-4 inline-block underline">
@@ -114,17 +114,19 @@ export default function AdminCoursesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 text-foreground">
-      <div className="mx-auto max-w-5xl">
+    <main className="w-full min-w-0 bg-background px-0 py-2 text-foreground sm:py-4">
+      <div className="mx-auto w-full max-w-screen-2xl min-w-0 space-y-4 sm:space-y-6">
         <Link
           to="/dashboard"
-          className="mb-6 inline-block text-sm text-muted-foreground hover:underline"
+          className="mb-2 inline-block text-xs sm:text-sm text-muted-foreground hover:underline"
         >
           Back to Dashboard
         </Link>
 
-        <h1 className="text-3xl font-bold">Course Approval</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">
+          Course Approval
+        </h1>
+        <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Review courses submitted by instructors.
         </p>
 
@@ -159,43 +161,48 @@ export default function AdminCoursesPage() {
           </p>
         )}
 
-        <div className="mt-6 space-y-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-6 sm:gap-4 xl:grid-cols-2">
           {courses.map((course) => (
-            <article key={course.id} className="rounded-xl border bg-card p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 flex-1 space-y-2">
-                  <h2 className="text-xl font-semibold">{course.title}</h2>
+            <article
+              key={course.id}
+              className="min-w-0 rounded-xl border bg-card p-4 shadow-sm sm:p-5 lg:p-6"
+            >
+              <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <h2 className="break-words text-base font-semibold sm:text-lg">
+                    {course.title}
+                  </h2>
 
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
                     {course.description || "No description provided."}
                   </p>
 
-                  <p className="text-sm">
+                  <p className="text-xs sm:text-sm">
                     Category: {course.category || "Not specified"}
                   </p>
 
-                  <p className="text-sm">
+                  <p className="text-xs sm:text-sm">
                     Difficulty: {course.difficulty || "Not specified"}
                   </p>
 
-                  <p className="text-sm">
+                  <p className="text-xs sm:text-sm">
                     Price:{" "}
                     {Number(course.price) === 0
                       ? "Free"
                       : `₹${Number(course.price).toLocaleString("en-IN")}`}
                   </p>
 
-                  <p className="break-all text-xs text-muted-foreground">
+                  <p className="break-all text-[11px] text-muted-foreground sm:text-xs">
                     Instructor ID: {course.instructor_id}
                   </p>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
                   <button
                     type="button"
                     disabled={Boolean(reviewingId)}
                     onClick={() => void reviewCourse(course.id, "approved")}
-                    className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+                    className="min-h-10 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground disabled:opacity-50 sm:px-4 sm:text-sm"
                   >
                     {reviewingId === course.id ? "Saving..." : "Approve"}
                   </button>
@@ -204,7 +211,7 @@ export default function AdminCoursesPage() {
                     type="button"
                     disabled={Boolean(reviewingId)}
                     onClick={() => void reviewCourse(course.id, "rejected")}
-                    className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
+                    className="min-h-10 rounded-lg border px-3 py-2 text-xs font-medium disabled:opacity-50 sm:px-4 sm:text-sm"
                   >
                     Reject
                   </button>

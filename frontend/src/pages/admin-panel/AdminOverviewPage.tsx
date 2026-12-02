@@ -133,15 +133,15 @@ export default function AdminOverviewPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-4 sm:space-y-6">
       <header>
         <p className="text-xs font-bold uppercase tracking-widest text-violet-600 dark:text-violet-300">
           Platform Administration
         </p>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+        <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:mt-2 sm:text-2xl text-slate-900 dark:text-white">
           Admin Overview
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
           Monitor users, courses, enrollments and platform revenue.
         </p>
       </header>
@@ -156,35 +156,37 @@ export default function AdminOverviewPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <div
               key={index}
-              className="h-28 animate-pulse rounded-2xl bg-slate-200 dark:bg-white/10"
+              className="h-24 animate-pulse sm:h-28 rounded-2xl bg-slate-200 dark:bg-white/10"
             />
           ))}
         </div>
       ) : (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
             {cards.map((card) => {
               const Icon = card.icon;
 
               return (
                 <article
                   key={card.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#151520]"
+                  className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5 dark:border-white/10 dark:bg-[#151520]"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                    <p className="min-w-0 text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">
                       {card.title}
                     </p>
-                    <span className={`rounded-xl p-2 ${card.bg}`}>
-                      <Icon size={19} className={card.color} />
+                    <span
+                      className={`shrink-0 rounded-lg p-1.5 sm:rounded-xl sm:p-2 ${card.bg}`}
+                    >
+                      <Icon size={16} className={card.color} />
                     </span>
                   </div>
 
-                  <p className="mt-4 text-2xl font-extrabold text-slate-900 dark:text-white">
+                  <p className="mt-3 break-words text-xl font-extrabold tabular-nums sm:mt-4 sm:text-2xl text-slate-900 dark:text-white">
                     {typeof card.value === "number"
                       ? card.value.toLocaleString("en-IN")
                       : card.value}
@@ -194,22 +196,22 @@ export default function AdminOverviewPage() {
             })}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#151520]">
+          <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#151520] sm:rounded-2xl sm:p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="font-bold text-slate-900 dark:text-white">
                   Enrollment Completion
                 </h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
                   Percentage of enrollments completed
                 </p>
               </div>
-              <span className="text-2xl font-extrabold text-violet-600 dark:text-violet-300">
+              <span className="shrink-0 text-xl font-extrabold text-violet-600 sm:text-2xl dark:text-violet-300">
                 {Number(analytics.completion_rate).toFixed(2)}%
               </span>
             </div>
 
-            <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+            <div className="mt-4 h-2.5 sm:mt-5 sm:h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
               <div
                 className="h-full rounded-full bg-violet-600 transition-all"
                 style={{
