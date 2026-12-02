@@ -2,6 +2,8 @@ import { pool } from "../../config/db.js";
 import { s3Client, videoBucket } from "../../config/storage.js";
 import { issueCourseCertificate } from "../gamification/certificates.service.js";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { updateStreak } from "../gamification/streaks.service.js";
+import { awardBadge } from "../gamification/badges.service.js";
 
 interface UpdateLectureProgressInput {
   watched_seconds: number;
@@ -118,6 +120,19 @@ export async function updateLectureProgress(
     // Issue certificate when the course is completed
     if (progressPercentage === 100) {
       await issueCourseCertificate(studentId, courseProgress.course_id);
+    }
+
+    // A completed lecture counts as a learning activity.
+    if (input.is_completed) {
+      try {
+        const streak = await updateStreak(studentId);
+
+        if (streak.current_streak >= 7) {
+          await awardBadge(studentId, "7-Day Streak");
+        }
+      } catch (error) {
+        console.error("Failed to record lecture learning streak:", error);
+      }
     }
   }
 

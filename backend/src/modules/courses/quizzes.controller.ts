@@ -10,7 +10,7 @@ import {
 } from "./quizzes.service.js";
 import { awardBadge } from "../gamification/badges.service.js";
 import { recommendationQueue } from "../../jobs/recommendation.queue.js";
-
+import { updateStreak } from "../gamification/streaks.service.js";
 export const createQuizController = async (
   req: Request,
   res: Response,
@@ -317,6 +317,16 @@ export const submitQuizAttemptController = async (
 
     if (result.attempt.score === 100) {
       await awardBadge(studentId, "Perfect Quiz Score");
+    }
+
+    try {
+      const streak = await updateStreak(studentId);
+
+      if (streak.current_streak >= 7) {
+        await awardBadge(studentId, "7-Day Streak");
+      }
+    } catch (error) {
+      console.error("Failed to record quiz learning streak:", error);
     }
 
     try {
