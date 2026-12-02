@@ -330,3 +330,14 @@ Before describing a capability as implemented, verify it in the current `main` b
 ## 8. Final status
 
 This retrospective identifies engineering and operational gaps from the reviewed repository configuration. It does not certify production readiness, security compliance, uptime, performance, or successful deployment. Those require live provider checks, representative tests, and operational monitoring.
+ 
+## Live deployment references
+
+The project owner supplied these public deployment addresses:
+
+- Frontend: [Vercel](https://lms-ai-platform-eight.vercel.app/)
+- Backend: [Render](https://lms-ai-backend-6amo.onrender.com)
+- AI service: separate Render FastAPI service; exact public URL not included here.
+- Redis: Render Redis, private service connection.
+
+The backend-to-AI-service internal token and all database/Redis/provider credentials must remain private. Deployment availability and end-to-end feature behavior should be independently checked; this documentation update is not a production test report.
