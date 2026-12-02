@@ -855,3 +855,13 @@ migration runner changes.
 > The related documents above are documentation targets in the project
 > documentation set. Confirm that each file exists in the repository
 > before linking it from a published documentation index.
+ 
+## Live deployment reference
+
+- Frontend: [Vercel application](https://lms-ai-platform-eight.vercel.app/)
+- Backend API: [Render backend](https://lms-ai-backend-6amo.onrender.com)
+- AI service: separate FastAPI service on Render (service URL is intentionally not guessed here).
+- Redis: Render Redis, consumed by the backend through its configured Redis connection string.
+- Database: Neon PostgreSQL with pgvector.
+
+For production setup, configure secrets only in the relevant Vercel/Render/Neon dashboards. The backend-to-AI-service internal key/token must match on both Render services. Do not expose it as a browser build variable or commit it.
