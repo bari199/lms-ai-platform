@@ -446,3 +446,13 @@ The route inventory is derived primarily from:
 - `ai-service/app/routers/*.py`
 
 For request and response details beyond the schemas explicitly documented here, use the matching controller, service and Pydantic model as the source of truth. Update this document whenever a route is added, removed or changed.
+ 
+## Production service URLs
+
+- Frontend origin: [https://lms-ai-platform-eight.vercel.app/](https://lms-ai-platform-eight.vercel.app/)
+- Backend API base: [https://lms-ai-backend-6amo.onrender.com](https://lms-ai-backend-6amo.onrender.com)
+- Backend API route prefix: `/api/v1`
+- Backend health: `/health`
+- AI service: separately hosted on Render; internal routes are not intended as public browser APIs.
+
+The frontend production API base URL and backend CORS allowlist must match the deployed domains. Internal AI service credentials remain server-side only.
