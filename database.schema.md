@@ -720,3 +720,7 @@ Update this document whenever a new migration changes:
 - A domain relationship or persistence responsibility
 
 Before publishing a schema update, inspect the complete migration sequence in numeric order and verify the final schema rather than documenting an isolated migration in isolation.
+ 
+## Deployment database note
+
+The production database provider used for the project is Neon PostgreSQL. Enable pgvector and apply the repository migrations before using vector-backed AI tutor operations. The AI service connects to the same logical database using its own server-side database environment configuration. Never publish the actual connection string.
