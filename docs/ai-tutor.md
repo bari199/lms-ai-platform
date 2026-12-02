@@ -30,3 +30,7 @@ Run the normal database migration command after deploying the code. Migration
 The chat response includes source lecture IDs, titles, excerpts, and citation
 markers. Students must remain enrolled to create or continue a session. Indexing
 is idempotent per lecture and should be repeated after transcript edits.
+ 
+## Production service topology
+
+The web frontend is served from [Vercel](https://lms-ai-platform-eight.vercel.app/) and calls the core backend at [Render](https://lms-ai-backend-6amo.onrender.com). The backend calls this FastAPI service over its configured Render service URL. Keep the internal service token, provider key, and database URL in the AI service's Render environment settings; do not expose them to the browser. Redis is hosted separately through Render Redis for backend job infrastructure and is not the AI tutor's vector database.
